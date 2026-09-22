@@ -38,6 +38,16 @@ export default function TabLayout() {
       />
 
       <Tabs.Screen
+        name="modes"
+        options={{
+          title: 'Modes',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'grid' : 'grid-outline'} size={22} color={color} />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
         name="connections"
         options={{
           title: 'Chats',
