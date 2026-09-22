@@ -20,6 +20,19 @@ public class UserProfileController {
         this.userRepository = userRepository;
     }
 
+    @GetMapping("/{idOrUsername}")
+    public ResponseEntity<?> getUserProfile(@PathVariable String idOrUsername) {
+        String clean = idOrUsername.trim().toLowerCase().replaceAll("^@", "");
+        Optional<User> user = userRepository.findById(idOrUsername);
+        if (user.isEmpty()) {
+            user = userRepository.findByUsername(clean);
+        }
+        if (user.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(user.get());
+    }
+
     @PutMapping("/profile")
     public ResponseEntity<?> updateProfile(@RequestBody Map<String, Object> body, Authentication auth) {
         User user = resolveUser(auth);
@@ -39,6 +52,13 @@ public class UserProfileController {
         if (body.containsKey("bio")) user.setBio((String) body.get("bio"));
         if (body.containsKey("city")) user.setCity((String) body.get("city"));
         if (body.containsKey("age")) user.setAge(Integer.parseInt(body.get("age").toString()));
+        if (body.containsKey("dob")) user.setDob((String) body.get("dob"));
+        if (body.containsKey("gender")) user.setGender((String) body.get("gender"));
+        if (body.containsKey("occupation")) user.setOccupation((String) body.get("occupation"));
+        if (body.containsKey("languages")) user.setLanguages((String) body.get("languages"));
+        if (body.containsKey("photosWithCaptionsJson")) user.setPhotosWithCaptionsJson((String) body.get("photosWithCaptionsJson"));
+        if (body.containsKey("goingOutVibesJson")) user.setGoingOutVibesJson((String) body.get("goingOutVibesJson"));
+        if (body.containsKey("promptsJson")) user.setPromptsJson((String) body.get("promptsJson"));
 
         if (body.get("activeModes") instanceof Iterable) {
             user.getActiveModes().clear();

@@ -11,6 +11,7 @@ interface ActivityCardProps {
   onPress: () => void;
   onRsvp: () => void;
   onMessageHost: () => void;
+  onPressHost?: () => void;
 }
 
 export const ActivityCard: React.FC<ActivityCardProps> = ({
@@ -18,18 +19,19 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({
   onPress,
   onRsvp,
   onMessageHost,
+  onPressHost,
 }) => {
   const modeConfig = Colors.modes[activity.mode];
   const isFull = activity.spotsAvailable === 0 && !activity.isRsvpd;
 
   return (
-    <TouchableOpacity
-      style={styles.cardContainer}
-      onPress={onPress}
-      activeOpacity={0.92}
-    >
+    <View style={styles.cardContainer}>
       {/* Cover Image with Gradient */}
-      <View style={styles.imageContainer}>
+      <TouchableOpacity
+        style={styles.imageContainer}
+        onPress={onPress}
+        activeOpacity={0.92}
+      >
         <Image source={{ uri: activity.coverImage }} style={styles.coverImage} resizeMode="cover" />
         <LinearGradient
           colors={['transparent', 'rgba(7, 8, 12, 0.4)', 'rgba(7, 8, 12, 0.95)']}
@@ -73,7 +75,7 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({
             </Text>
           </View>
         </View>
-      </View>
+      </TouchableOpacity>
 
       {/* Card Body */}
       <View style={styles.body}>
@@ -81,7 +83,7 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({
         <View style={styles.hostRow}>
           <TouchableOpacity
             style={styles.hostProfile}
-            onPress={onMessageHost}
+            onPress={onPressHost || onMessageHost}
             activeOpacity={0.8}
           >
             <Image source={{ uri: activity.host.avatar }} style={styles.hostAvatar} />
@@ -168,7 +170,7 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({
           </View>
         </View>
       </View>
-    </TouchableOpacity>
+    </View>
   );
 };
 

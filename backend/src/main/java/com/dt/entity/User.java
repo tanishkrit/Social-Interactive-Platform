@@ -41,6 +41,27 @@ public class User {
 
     private Integer age;
 
+    @Column(length = 20)
+    private String dob; // YYYY-MM-DD (enforces 18+)
+
+    @Column(length = 30)
+    private String gender;
+
+    @Column(length = 100)
+    private String occupation;
+
+    @Column(length = 200)
+    private String languages;
+
+    @Column(columnDefinition = "TEXT")
+    private String photosWithCaptionsJson;
+
+    @Column(columnDefinition = "TEXT")
+    private String goingOutVibesJson;
+
+    @Column(columnDefinition = "TEXT")
+    private String promptsJson;
+
     @Builder.Default
     private Double rating = 5.0;
 

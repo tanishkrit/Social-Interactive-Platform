@@ -7,6 +7,7 @@ import {
   Image,
   TouchableOpacity,
   Alert,
+  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -15,6 +16,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useAuthStore } from '../../store/useAuthStore';
 import { Colors } from '../../theme/colors';
 import { Spacing, Radii, Shadows } from '../../theme';
+import { PhotoItem } from '../../types/user';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -52,6 +56,15 @@ export default function ProfileScreen() {
     );
   }
 
+  const stories: PhotoItem[] =
+    user.photosWithCaptions && user.photosWithCaptions.length > 0
+      ? user.photosWithCaptions
+      : (user.photos || [user.avatar]).map((url, i) => ({
+          id: `p-${i}`,
+          url,
+          caption: i === 0 ? 'Living in the moment ⚡' : 'Exploring the vibe around town',
+        }));
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
@@ -65,9 +78,17 @@ export default function ProfileScreen() {
             <View style={styles.brandTitle}>
               <Text style={styles.brandText}>DT PROFILE</Text>
             </View>
-            <TouchableOpacity style={styles.logoutIconBtn} onPress={handleLogout}>
-              <Ionicons name="log-out-outline" size={20} color="#EF4444" />
-            </TouchableOpacity>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <TouchableOpacity
+                style={styles.previewIconBtn}
+                onPress={() => router.push(`/user/${user.id}` as any)}
+              >
+                <Ionicons name="eye-outline" size={18} color="#CBD5E1" />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.logoutIconBtn} onPress={handleLogout}>
+                <Ionicons name="log-out-outline" size={18} color="#EF4444" />
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
 
@@ -97,11 +118,48 @@ export default function ProfileScreen() {
           {/* User Info */}
           <Text style={styles.name}>{user.name}</Text>
           <Text style={styles.username}>@{user.username}</Text>
-          <View style={styles.cityRow}>
-            <Ionicons name="location-sharp" size={13} color="#94A3B8" />
-            <Text style={styles.cityText}>{user.city}</Text>
-            <Text style={styles.ageDot}>•</Text>
-            <Text style={styles.cityText}>{user.age} years old</Text>
+
+          {/* Location, DOB & 18+ Verification */}
+          <View style={styles.metaRow}>
+            <View style={styles.metaItem}>
+              <Ionicons name="location-sharp" size={13} color="#94A3B8" />
+              <Text style={styles.metaText}>{user.city}</Text>
+            </View>
+            <Text style={styles.metaDot}>•</Text>
+            <View style={styles.metaItem}>
+              <Ionicons name="shield-checkmark" size={13} color="#10B981" />
+              <Text style={[styles.metaText, { color: '#10B981', fontWeight: '700' }]}>
+                {user.age} yrs · 18+ Verified
+              </Text>
+            </View>
+            {user.dob ? (
+              <>
+                <Text style={styles.metaDot}>•</Text>
+                <Text style={styles.metaText}>Born {user.dob.split('-')[0]}</Text>
+              </>
+            ) : null}
+          </View>
+
+          {/* Gender & Occupation & Languages Chips */}
+          <View style={styles.attributesWrap}>
+            {user.gender ? (
+              <View style={styles.attributeChip}>
+                <Ionicons name="person-outline" size={12} color="#818CF8" />
+                <Text style={styles.attributeText}>{user.gender}</Text>
+              </View>
+            ) : null}
+            {user.occupation ? (
+              <View style={styles.attributeChip}>
+                <Ionicons name="briefcase-outline" size={12} color="#818CF8" />
+                <Text style={styles.attributeText}>{user.occupation}</Text>
+              </View>
+            ) : null}
+            {user.languages && user.languages.length > 0 ? (
+              <View style={styles.attributeChip}>
+                <Ionicons name="language-outline" size={12} color="#818CF8" />
+                <Text style={styles.attributeText}>{user.languages.join(', ')}</Text>
+              </View>
+            ) : null}
           </View>
 
           {/* Stats Bar */}
@@ -132,6 +190,114 @@ export default function ProfileScreen() {
           {/* Bio */}
           <Text style={styles.bio}>{user.bio}</Text>
         </View>
+
+        {/* PHOTO STORY DECK WITH CAPTIONS */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeaderRow}>
+            <View>
+              <Text style={styles.sectionTitle}>Photo Story Deck</Text>
+              <Text style={styles.sectionSubtitle}>
+                {stories.length} captioned photos · Seen by prospective companions
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => router.push('/profile/edit' as any)}
+              style={styles.editPhotosHeaderBtn}
+            >
+              <Text style={styles.editPhotosHeaderText}>+ Edit Deck</Text>
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.storiesScroll}
+          >
+            {stories.map((item, idx) => (
+              <TouchableOpacity
+                key={item.id}
+                style={styles.storyCard}
+                activeOpacity={0.9}
+                onPress={() => router.push(`/user/${user.id}` as any)}
+              >
+                <Image source={{ uri: item.url }} style={styles.storyImage} />
+                <LinearGradient
+                  colors={['transparent', 'rgba(7, 8, 12, 0.5)', 'rgba(7, 8, 12, 0.95)']}
+                  style={StyleSheet.absoluteFill}
+                />
+                <View style={styles.storyNumberBadge}>
+                  <Text style={styles.storyNumberText}>#{idx + 1}</Text>
+                </View>
+                <View style={styles.storyCaptionBox}>
+                  <Text style={styles.storyCaptionText} numberOfLines={2}>
+                    {item.caption || 'Hangout memory'}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+
+        {/* GOING OUT VIBE DNA */}
+        {user.goingOutVibes && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Going Out Vibe DNA</Text>
+            <Text style={styles.sectionSubtitle}>Compatibility metrics for going out together</Text>
+
+            <View style={styles.vibeDnaBox}>
+              <LinearGradient
+                colors={['#161A2B', '#101424']}
+                style={styles.vibeGradient}
+              >
+                <View style={styles.vibeGrid}>
+                  <View style={styles.vibeItem}>
+                    <Text style={styles.vibeLabel}>ENERGY</Text>
+                    <Text style={styles.vibeVal}>{user.goingOutVibes.energyLevel}</Text>
+                  </View>
+                  <View style={styles.vibeItem}>
+                    <Text style={styles.vibeLabel}>BILL SPLITTING</Text>
+                    <Text style={styles.vibeVal}>{user.goingOutVibes.billSplitPreference}</Text>
+                  </View>
+                  <View style={[styles.vibeItem, { width: '100%' }]}>
+                    <Text style={styles.vibeLabel}>WEEKEND STYLE</Text>
+                    <Text style={[styles.vibeVal, { color: '#FF5E36' }]}>
+                      {user.goingOutVibes.weekendStyle}
+                    </Text>
+                  </View>
+                  <View style={[styles.vibeItem, { width: '100%' }]}>
+                    <View style={styles.spontaneityHeader}>
+                      <Text style={styles.vibeLabel}>SPONTANEITY</Text>
+                      <Text style={styles.spontaneityPercent}>
+                        {user.goingOutVibes.spontaneityScale}%
+                      </Text>
+                    </View>
+                    <View style={styles.meterTrack}>
+                      <View
+                        style={[
+                          styles.meterFill,
+                          { width: `${user.goingOutVibes.spontaneityScale}%` },
+                        ]}
+                      />
+                    </View>
+                  </View>
+                </View>
+              </LinearGradient>
+            </View>
+          </View>
+        )}
+
+        {/* ICEBREAKER PROMPTS */}
+        {user.prompts && user.prompts.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Icebreaker Prompts</Text>
+            {user.prompts.map((p) => (
+              <View key={p.id} style={styles.promptCard}>
+                <Text style={styles.promptQuestion}>{p.question}</Text>
+                <Text style={styles.promptAnswer}>{p.answer}</Text>
+              </View>
+            ))}
+          </View>
+        )}
 
         {/* Active Modes Section */}
         <View style={styles.section}>
@@ -187,7 +353,7 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        <View style={{ height: 40 }} />
+        <View style={{ height: 60 }} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -224,6 +390,16 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 1,
+  },
+  previewIconBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: Radii.full,
+    backgroundColor: '#1E2338',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
   },
   logoutIconBtn: {
     width: 36,
@@ -267,20 +443,19 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 11,
     backgroundColor: '#6366F1',
-    borderWidth: 2,
-    borderColor: '#141724',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: '#141724',
   },
   editProfileBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1E2338',
-    borderWidth: 1,
-    borderColor: 'rgba(99, 102, 241, 0.4)',
+    backgroundColor: '#6366F1',
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: Radii.full,
+    ...Shadows.neon('#6366F1'),
   },
   editProfileBtnText: {
     color: '#FFFFFF',
@@ -291,27 +466,55 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 22,
     fontWeight: '900',
-    marginBottom: 2,
+    letterSpacing: -0.5,
   },
   username: {
     color: '#6366F1',
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '700',
-    marginBottom: 4,
+    marginTop: 2,
+    marginBottom: 8,
   },
-  cityRow: {
+  metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: Spacing.md,
+    flexWrap: 'wrap',
+    gap: 6,
+    marginBottom: 10,
   },
-  cityText: {
+  metaItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  metaText: {
     color: '#94A3B8',
     fontSize: 12,
-    marginLeft: 3,
+    fontWeight: '500',
   },
-  ageDot: {
-    color: '#64748B',
-    marginHorizontal: 6,
+  metaDot: {
+    color: '#475569',
+    fontSize: 10,
+  },
+  attributesWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginBottom: Spacing.md,
+  },
+  attributeChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1E2338',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: Radii.full,
+    gap: 4,
+  },
+  attributeText: {
+    color: '#CBD5E1',
+    fontSize: 11,
+    fontWeight: '600',
   },
   statsRow: {
     flexDirection: 'row',
@@ -320,10 +523,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#0F121C',
     borderRadius: Radii.lg,
     paddingVertical: 12,
-    paddingHorizontal: 14,
+    paddingHorizontal: Spacing.md,
     marginBottom: Spacing.md,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
   },
   statItem: {
     alignItems: 'center',
@@ -332,17 +533,18 @@ const styles = StyleSheet.create({
   ratingValRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 4,
   },
   statValue: {
     color: '#FFFFFF',
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '800',
-    marginLeft: 4,
   },
   statLabel: {
     color: '#64748B',
-    fontSize: 10,
-    fontWeight: '600',
+    fontSize: 9,
+    fontWeight: '700',
+    textTransform: 'uppercase',
     marginTop: 2,
   },
   statDivider: {
@@ -351,51 +553,203 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
   },
   bio: {
-    color: '#CBD5E1',
+    color: '#94A3B8',
     fontSize: 13,
-    lineHeight: 19,
+    lineHeight: 20,
   },
+
+  // Section
   section: {
     marginHorizontal: Spacing.lg,
     marginTop: Spacing.lg,
-    backgroundColor: '#141724',
-    borderRadius: Radii.xl,
-    padding: Spacing.lg,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    marginBottom: 10,
   },
   sectionTitle: {
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '800',
-    marginBottom: 4,
   },
   sectionSubtitle: {
-    color: '#94A3B8',
-    fontSize: 12,
-    marginBottom: Spacing.md,
+    color: '#64748B',
+    fontSize: 11,
+    marginTop: 2,
+    marginBottom: 8,
   },
+  editPhotosHeaderBtn: {
+    backgroundColor: '#1E2338',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: Radii.full,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+  },
+  editPhotosHeaderText: {
+    color: '#818CF8',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+
+  // Stories
+  storiesScroll: {
+    gap: 12,
+  },
+  storyCard: {
+    width: 160,
+    height: 220,
+    borderRadius: Radii.lg,
+    overflow: 'hidden',
+    position: 'relative',
+    backgroundColor: '#141724',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+  },
+  storyImage: {
+    width: '100%',
+    height: '100%',
+  },
+  storyNumberBadge: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
+    backgroundColor: 'rgba(7, 8, 12, 0.7)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: Radii.sm,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  storyNumberText: {
+    color: '#818CF8',
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  storyCaptionBox: {
+    position: 'absolute',
+    bottom: 8,
+    left: 8,
+    right: 8,
+    backgroundColor: 'rgba(7, 8, 12, 0.8)',
+    borderRadius: Radii.sm,
+    padding: 6,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+  },
+  storyCaptionText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '600',
+    lineHeight: 14,
+  },
+
+  // Vibe DNA
+  vibeDnaBox: {
+    borderRadius: Radii.lg,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 94, 54, 0.25)',
+  },
+  vibeGradient: {
+    padding: Spacing.md,
+  },
+  vibeGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  vibeItem: {
+    width: '48%',
+    backgroundColor: '#0E101B',
+    padding: 8,
+    borderRadius: Radii.sm,
+  },
+  vibeLabel: {
+    color: '#64748B',
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+    marginBottom: 2,
+  },
+  vibeVal: {
+    color: '#E2E8F0',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  spontaneityHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 4,
+  },
+  spontaneityPercent: {
+    color: '#10B981',
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  meterTrack: {
+    height: 4,
+    backgroundColor: '#1E2338',
+    borderRadius: 2,
+    overflow: 'hidden',
+  },
+  meterFill: {
+    height: '100%',
+    backgroundColor: '#10B981',
+    borderRadius: 2,
+  },
+
+  // Prompts
+  promptCard: {
+    backgroundColor: '#141724',
+    borderRadius: Radii.md,
+    padding: Spacing.md,
+    borderWidth: 1,
+    borderColor: 'rgba(99, 102, 241, 0.2)',
+    marginBottom: 8,
+  },
+  promptQuestion: {
+    color: '#818CF8',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
+    marginBottom: 4,
+  },
+  promptAnswer: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '600',
+  },
+
+  // Modes
   modesWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
+    marginTop: 6,
   },
   modeChip: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingVertical: 6,
     borderRadius: Radii.full,
     borderWidth: 1,
+    gap: 6,
   },
   modeEmoji: {
-    fontSize: 13,
-    marginRight: 6,
+    fontSize: 12,
   },
   modeTitle: {
     fontSize: 12,
     fontWeight: '700',
   },
+
+  // Tags
   tagsWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -413,6 +767,8 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
   },
+
+  // Badges
   badgesList: {
     gap: 10,
     marginTop: 8,
@@ -444,6 +800,8 @@ const styles = StyleSheet.create({
     color: '#64748B',
     fontSize: 11,
   },
+
+  // Logged out
   loggedOutContainer: {
     flex: 1,
     alignItems: 'center',

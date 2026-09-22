@@ -16,6 +16,8 @@ import { useAuthStore } from '../../store/useAuthStore';
 import { Colors, ActivityModeKey } from '../../theme/colors';
 import { VIBE_TAG_OPTIONS } from '../../data/seedUsers';
 import { Spacing, Radii } from '../../theme';
+import { validateAge18Plus, calculateAge } from '../../utils/ageValidator';
+import { pickImageFromDevice, capturePhotoFromCamera } from '../../utils/imagePicker';
 
 const AVATAR_PRESETS = [
   'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
@@ -42,11 +44,14 @@ export default function OnboardingScreen() {
 
   const [currentStep, setCurrentStep] = useState(1);
 
-  // Step 1: Identity & Unique Username
+  // Step 1: Identity & Unique Username & Strict 18+ DOB
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
   const [usernameStatus, setUsernameStatus] = useState<{ available: boolean; message: string } | null>(null);
-  const [age, setAge] = useState('24');
+  const [dob, setDob] = useState('2001-05-14');
+
+  const ageValidation = validateAge18Plus(dob);
+  const calculatedAge = calculateAge(dob);
 
   // Step 2: Location
   const [city, setCity] = useState('Downtown Metro');
@@ -59,6 +64,20 @@ export default function OnboardingScreen() {
   const [selectedAvatar, setSelectedAvatar] = useState(AVATAR_PRESETS[0]);
   const [bio, setBio] = useState('Down for spontaneous activities, weekend sports & electronic music.');
   const [selectedTags, setSelectedTags] = useState<string[]>(['Deep House', 'Padel 3.5+', 'Specialty Coffee']);
+
+  const handlePickAvatarDevice = async () => {
+    const uri = await pickImageFromDevice({ aspect: [1, 1], allowsEditing: true });
+    if (uri) {
+      setSelectedAvatar(uri);
+    }
+  };
+
+  const handleTakeAvatarCamera = async () => {
+    const uri = await capturePhotoFromCamera({ aspect: [1, 1], allowsEditing: true });
+    if (uri) {
+      setSelectedAvatar(uri);
+    }
+  };
 
   const handleUsernameChange = (val: string) => {
     const clean = val.toLowerCase().replace(/[^a-z0-9_]/g, '');
@@ -94,6 +113,7 @@ export default function OnboardingScreen() {
   const handleNext = () => {
     if (currentStep === 1) {
       if (!name.trim()) return;
+      if (!ageValidation.valid) return;
       const cleanU = username.trim() || name.toLowerCase().replace(/[^a-z0-9_]/g, '');
       const check = checkUsernameAvailability(cleanU);
       if (!check.available) {
@@ -113,8 +133,8 @@ export default function OnboardingScreen() {
       completeOnboarding({
         name: name.trim(),
         username: username.trim(),
-        age: parseInt(age, 10) || 24,
-        dob: '2001-01-01',
+        age: calculatedAge > 0 ? calculatedAge : 24,
+        dob: dob.trim(),
         city: city.trim(),
         activeModes: selectedModes,
         avatar: selectedAvatar,
@@ -214,15 +234,58 @@ export default function OnboardingScreen() {
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Age *</Text>
+              <View style={styles.labelRow}>
+                <Text style={styles.inputLabel}>Date of Birth (YYYY-MM-DD) *</Text>
+                {dob.length >= 8 && (
+                  <View
+                    style={[
+                      styles.ageBadge,
+                      {
+                        backgroundColor: ageValidation.valid
+                          ? 'rgba(16, 185, 129, 0.15)'
+                          : 'rgba(239, 68, 68, 0.15)',
+                        borderColor: ageValidation.valid ? '#10B981' : '#EF4444',
+                      },
+                    ]}
+                  >
+                    <Ionicons
+                      name={ageValidation.valid ? 'shield-checkmark' : 'alert-circle'}
+                      size={12}
+                      color={ageValidation.valid ? '#10B981' : '#EF4444'}
+                      style={{ marginRight: 4 }}
+                    />
+                    <Text
+                      style={[
+                        styles.ageBadgeText,
+                        { color: ageValidation.valid ? '#10B981' : '#EF4444' },
+                      ]}
+                    >
+                      {calculatedAge > 0 ? `Age: ${calculatedAge}` : 'Invalid DOB'} • {ageValidation.valid ? '18+ Verified' : 'Under 18'}
+                    </Text>
+                  </View>
+                )}
+              </View>
+
               <TextInput
-                style={styles.input}
-                placeholder="24"
+                style={[
+                  styles.input,
+                  !ageValidation.valid && dob.length >= 8 && { borderColor: '#EF4444' },
+                ]}
+                placeholder="2001-05-14"
                 placeholderTextColor="#64748B"
-                keyboardType="numeric"
-                value={age}
-                onChangeText={setAge}
+                value={dob}
+                onChangeText={setDob}
+                maxLength={10}
               />
+
+              {!ageValidation.valid && dob.length >= 8 && (
+                <View style={styles.underageAlertCard}>
+                  <Ionicons name="warning" size={18} color="#EF4444" style={{ marginRight: 8 }} />
+                  <Text style={styles.underageAlertText}>
+                    {ageValidation.message}
+                  </Text>
+                </View>
+              )}
             </View>
           </View>
         )}
@@ -325,8 +388,34 @@ export default function OnboardingScreen() {
               Choose an avatar, describe your interests, and pick your vibe tags.
             </Text>
 
-            {/* Avatar Presets */}
-            <Text style={styles.inputLabel}>Choose Your Avatar</Text>
+            {/* Avatar Selection */}
+            <Text style={styles.inputLabel}>Profile Picture</Text>
+            
+            {/* Device Upload Action Buttons */}
+            <View style={styles.deviceUploadRow}>
+              <TouchableOpacity
+                style={styles.uploadBtn}
+                onPress={handlePickAvatarDevice}
+                activeOpacity={0.8}
+              >
+                <Ionicons name="images-outline" size={16} color="#6366F1" />
+                <Text style={styles.uploadBtnText}>Upload from Photos</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.uploadBtn}
+                onPress={handleTakeAvatarCamera}
+                activeOpacity={0.8}
+              >
+                <Ionicons name="camera-outline" size={16} color="#EC4899" />
+                <Text style={styles.uploadBtnText}>Take Photo</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Presets Row */}
+            <Text style={[styles.inputLabel, { fontSize: 12, color: '#94A3B8', marginBottom: 8 }]}>
+              Or choose a curated vibe:
+            </Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.avatarRow}>
               {AVATAR_PRESETS.map((url, idx) => (
                 <TouchableOpacity
@@ -382,14 +471,24 @@ export default function OnboardingScreen() {
 
         {/* Next / Complete Button */}
         <TouchableOpacity
-          style={styles.continueBtn}
+          style={[
+            styles.continueBtn,
+            currentStep === 1 && !ageValidation.valid && styles.continueBtnDisabled,
+          ]}
           onPress={handleNext}
-          activeOpacity={0.85}
+          activeOpacity={currentStep === 1 && !ageValidation.valid ? 1 : 0.85}
+          disabled={currentStep === 1 && !ageValidation.valid}
         >
           <Text style={styles.continueBtnText}>
-            {currentStep === 4 ? 'Enter DT — Ready to Connect 🚀' : 'Continue'}
+            {currentStep === 1 && !ageValidation.valid
+              ? '18+ Verification Required'
+              : currentStep === 4
+              ? 'Enter DT — Ready to Connect 🚀'
+              : 'Continue'}
           </Text>
-          <Ionicons name="arrow-forward" size={18} color="#FFFFFF" style={{ marginLeft: 6 }} />
+          {(currentStep !== 1 || ageValidation.valid) && (
+            <Ionicons name="arrow-forward" size={18} color="#FFFFFF" style={{ marginLeft: 6 }} />
+          )}
         </TouchableOpacity>
 
         <View style={{ height: 40 }} />
@@ -641,9 +740,65 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 4,
   },
+  continueBtnDisabled: {
+    backgroundColor: '#334155',
+    shadowOpacity: 0,
+    elevation: 0,
+  },
   continueBtnText: {
     color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '800',
+  },
+  ageBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: Radii.full,
+    borderWidth: 1,
+  },
+  ageBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  underageAlertCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(239, 68, 68, 0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(239, 68, 68, 0.35)',
+    borderRadius: Radii.md,
+    padding: 12,
+    marginTop: 10,
+  },
+  underageAlertText: {
+    color: '#FCA5A5',
+    fontSize: 12,
+    flex: 1,
+    lineHeight: 18,
+    fontWeight: '500',
+  },
+  deviceUploadRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 12,
+  },
+  uploadBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#1E2338',
+    paddingVertical: 10,
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.12)',
+  },
+  uploadBtnText: {
+    color: '#E2E8F0',
+    fontSize: 12,
+    fontWeight: '600',
+    marginLeft: 6,
   },
 });

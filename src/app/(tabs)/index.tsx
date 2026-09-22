@@ -218,6 +218,7 @@ export default function FeedScreen() {
                 onPress={() => handleOpenActivityChat(act)}
                 onRsvp={() => toggleRsvp(act.id)}
                 onMessageHost={() => handleMessageHost(act.host)}
+                onPressHost={() => router.push(`/user/${act.host.username || act.host.id}` as any)}
               />
             ))
           )}

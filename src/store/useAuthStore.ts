@@ -129,6 +129,11 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
       email: get().user?.email || `${cleanUsername}@dt.app`,
       avatar: draft.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&auto=format&fit=crop&q=80',
       photos: draft.photos.length > 0 ? draft.photos : [draft.avatar],
+      photosWithCaptions: (draft.photos.length > 0 ? draft.photos : [draft.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&auto=format&fit=crop&q=80']).map((url, i) => ({
+        id: `p-${i}`,
+        url,
+        caption: 'Social hangout memory',
+      })),
       age: draft.age || 24,
       dob: draft.dob,
       city: draft.city || 'Downtown Metro',
@@ -138,6 +143,21 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
       verified: false,
       activeModes: draft.activeModes.length > 0 ? draft.activeModes : ['clubbing', 'sports'],
       vibeTags: draft.vibeTags.length > 0 ? draft.vibeTags : ['Live Music', 'Padel'],
+      goingOutVibes: {
+        energyLevel: 'Moderate Momentum',
+        weekendStyle: 'Casual weekend hangouts & live events',
+        billSplitPreference: 'Always split equally',
+        spontaneityScale: 75,
+        drinkVibe: 'Craft cocktails & coffee',
+        idealFirstHangout: 'Coffee and a walk or casual sports',
+      },
+      prompts: [
+        {
+          id: 'p1',
+          question: 'The best way to invite me out is...',
+          answer: 'Pitch something active or fun with good music and good food.',
+        },
+      ],
       badges: [{ id: 'b-new', name: 'Fresh Face', icon: 'sparkles', color: '#6366F1' }],
       privacy: {
         showAge: true,

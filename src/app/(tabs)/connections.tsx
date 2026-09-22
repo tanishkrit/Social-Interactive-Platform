@@ -11,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useChatStore } from '../../store/useChatStore';
+import { useAuthStore } from '../../store/useAuthStore';
 import { Colors } from '../../theme/colors';
 import { Spacing, Radii } from '../../theme';
 
@@ -18,6 +19,7 @@ type ChatFilterTab = 'all' | 'squad' | 'direct' | 'blind_date';
 
 export default function ConnectionsScreen() {
   const router = useRouter();
+  const user = useAuthStore((s) => s.user);
   const rooms = useChatStore((s) => s.rooms);
   const [activeTab, setActiveTab] = useState<ChatFilterTab>('all');
 
@@ -96,7 +98,18 @@ export default function ConnectionsScreen() {
                 activeOpacity={0.85}
               >
                 {/* Room Avatar */}
-                <View style={styles.avatarWrapper}>
+                <TouchableOpacity
+                  style={styles.avatarWrapper}
+                  activeOpacity={0.8}
+                  onPress={() => {
+                    if (room.type === 'direct' && room.participants.length > 0) {
+                      const other = room.participants.find((p) => p.id !== user?.id) || room.participants[0];
+                      router.push(`/user/${other.username || other.id}` as any);
+                    } else {
+                      handleOpenRoom(room.id);
+                    }
+                  }}
+                >
                   <Image source={{ uri: room.avatar }} style={styles.roomAvatar} />
                   {modeConfig && (
                     <View
@@ -108,7 +121,7 @@ export default function ConnectionsScreen() {
                       <Text style={{ fontSize: 9 }}>{modeConfig.emoji}</Text>
                     </View>
                   )}
-                </View>
+                </TouchableOpacity>
 
                 {/* Content */}
                 <View style={styles.roomContent}>

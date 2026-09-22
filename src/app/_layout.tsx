@@ -2,8 +2,10 @@ import React, { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { View, StyleSheet, Platform } from 'react-native';
+import { View, StyleSheet, Platform, LogBox } from 'react-native';
 import { useAuthStore } from '../store/useAuthStore';
+
+LogBox.ignoreAllLogs(true);
 
 export default function RootLayout() {
   const router = useRouter();
@@ -49,6 +51,13 @@ export default function RootLayout() {
             options={{
               presentation: 'modal',
               animation: 'slide_from_bottom',
+            }}
+          />
+          <Stack.Screen
+            name="user/[id]"
+            options={{
+              presentation: 'card',
+              animation: 'slide_from_right',
             }}
           />
         </Stack>

@@ -81,7 +81,16 @@ export default function ChatDetailScreen() {
             <Ionicons name="chevron-back" size={24} color="#FFFFFF" />
           </TouchableOpacity>
 
-          <View style={styles.headerUserRow}>
+          <TouchableOpacity
+            style={styles.headerUserRow}
+            activeOpacity={0.8}
+            onPress={() => {
+              const other = room.participants.find((p) => p.id !== currentAuthUser?.id) || room.participants[0];
+              if (other) {
+                router.push(`/user/${other.username || other.id}` as any);
+              }
+            }}
+          >
             <Image
               source={{
                 uri: isBlindDate && !room.blindDateUnveiled
@@ -100,10 +109,10 @@ export default function ChatDetailScreen() {
                 )}
               </View>
               <Text style={styles.headerSubtitle} numberOfLines={1}>
-                {room.subtitle || (room.type === 'squad' ? `${room.participants.length} members` : 'Direct')}
+                {room.subtitle || (room.type === 'squad' ? `${room.participants.length} members · Tap to view` : 'Tap to view profile')}
               </Text>
             </View>
-          </View>
+          </TouchableOpacity>
 
           <View style={styles.headerRightPlaceholder} />
         </View>
@@ -132,11 +141,16 @@ export default function ChatDetailScreen() {
               {/* Roster avatars */}
               <View style={styles.rosterStack}>
                 {room.participants.slice(0, 3).map((p, idx) => (
-                  <Image
+                  <TouchableOpacity
                     key={p.id}
-                    source={{ uri: p.avatar }}
-                    style={[styles.rosterAvatar, { marginLeft: idx === 0 ? 0 : -8 }]}
-                  />
+                    onPress={() => router.push(`/user/${p.username || p.id}` as any)}
+                    activeOpacity={0.8}
+                  >
+                    <Image
+                      source={{ uri: p.avatar }}
+                      style={[styles.rosterAvatar, { marginLeft: idx === 0 ? 0 : -8 }]}
+                    />
+                  </TouchableOpacity>
                 ))}
               </View>
             </LinearGradient>
@@ -201,20 +215,29 @@ export default function ChatDetailScreen() {
                 ]}
               >
                 {!isMe && (
-                  <Image source={{ uri: msg.senderAvatar }} style={styles.bubbleAvatar} />
+                  <TouchableOpacity
+                    onPress={() => router.push(`/user/${msg.senderUsername || msg.senderId}` as any)}
+                    activeOpacity={0.8}
+                  >
+                    <Image source={{ uri: msg.senderAvatar }} style={styles.bubbleAvatar} />
+                  </TouchableOpacity>
                 )}
 
                 <View style={styles.bubbleContainer}>
                   {/* Sender Name & Username Handle (Crucial for unique handle visibility!) */}
                   {!isMe && (
-                    <View style={styles.senderHeader}>
+                    <TouchableOpacity
+                      style={styles.senderHeader}
+                      onPress={() => router.push(`/user/${msg.senderUsername || msg.senderId}` as any)}
+                      activeOpacity={0.8}
+                    >
                       <Text style={styles.senderName}>{msg.senderName}</Text>
                       <Text style={styles.senderUsername}>
                         {msg.senderUsername.startsWith('@')
                           ? msg.senderUsername
                           : `@${msg.senderUsername}`}
                       </Text>
-                    </View>
+                    </TouchableOpacity>
                   )}
 
                   <View

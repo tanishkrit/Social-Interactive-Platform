@@ -13,6 +13,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../theme/colors';
 import { Spacing, Radii, Shadows } from '../../theme';
+import { SEED_USERS } from '../../data/seedUsers';
 
 const HOTSPOTS = [
   {
@@ -111,6 +112,51 @@ export default function ExploreScreen() {
             </View>
           </LinearGradient>
         </View>
+
+        {/* Companions On Radar (Click to View Public Profile) */}
+        <View style={styles.sectionHeaderRow}>
+          <Text style={styles.sectionHeader}>Companions On Radar</Text>
+          <Text style={styles.sectionHeaderSub}>Tap to view profile & vibe</Text>
+        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.companionsScroll}
+        >
+          {Object.values(SEED_USERS).map((user) => (
+            <TouchableOpacity
+              key={user.id}
+              style={styles.companionCard}
+              activeOpacity={0.88}
+              onPress={() => router.push(`/user/${user.username || user.id}` as any)}
+            >
+              <Image source={{ uri: user.avatar }} style={styles.companionAvatar} />
+              <LinearGradient
+                colors={['transparent', 'rgba(7, 8, 12, 0.95)']}
+                style={StyleSheet.absoluteFill}
+              />
+              <View style={styles.companionLiveDot}>
+                <View style={styles.greenPulse} />
+              </View>
+              <View style={styles.companionInfo}>
+                <View style={styles.companionNameRow}>
+                  <Text style={styles.companionName} numberOfLines={1}>
+                    {user.name}
+                  </Text>
+                  <Text style={styles.companionAge}>, {user.age}</Text>
+                </View>
+                <Text style={styles.companionHandle}>@{user.username}</Text>
+                {user.goingOutVibes ? (
+                  <View style={styles.companionVibeBadge}>
+                    <Text style={styles.companionVibeText} numberOfLines={1}>
+                      ⚡ {user.goingOutVibes.energyLevel.split('&')[0].trim()}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
 
         {/* Hotspots Carousel */}
         <Text style={styles.sectionHeader}>Trending Hotspot Venues</Text>
@@ -367,5 +413,93 @@ const styles = StyleSheet.create({
     color: '#94A3B8',
     fontSize: 12,
     marginTop: 2,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    paddingHorizontal: Spacing.lg,
+    marginTop: Spacing.lg,
+    marginBottom: Spacing.sm,
+  },
+  sectionHeaderSub: {
+    color: '#6366F1',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  companionsScroll: {
+    paddingHorizontal: Spacing.lg,
+    gap: 12,
+  },
+  companionCard: {
+    width: 140,
+    height: 190,
+    borderRadius: Radii.lg,
+    overflow: 'hidden',
+    position: 'relative',
+    backgroundColor: '#141724',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+  },
+  companionAvatar: {
+    width: '100%',
+    height: '100%',
+  },
+  companionLiveDot: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: 'rgba(16, 185, 129, 0.3)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  greenPulse: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#10B981',
+  },
+  companionInfo: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    padding: 10,
+  },
+  companionNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  companionName: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  companionAge: {
+    color: '#CBD5E1',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  companionHandle: {
+    color: '#818CF8',
+    fontSize: 10,
+    fontWeight: '700',
+    marginTop: 1,
+  },
+  companionVibeBadge: {
+    backgroundColor: 'rgba(255, 94, 54, 0.25)',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    marginTop: 4,
+    alignSelf: 'flex-start',
+  },
+  companionVibeText: {
+    color: '#FF5E36',
+    fontSize: 9,
+    fontWeight: '700',
   },
 });
