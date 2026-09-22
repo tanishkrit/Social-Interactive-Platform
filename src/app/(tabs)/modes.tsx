@@ -54,11 +54,12 @@ const MODES_DATA: ModeCardItem[] = [
   {
     key: 'dating',
     title: 'Dating Partner',
-    tagline: 'Authentic 1-on-1 dates & chemistry',
+    tagline: 'Swipe, match & intro notes',
     emoji: 'custom_dating',
     iconName: 'heart',
     color: '#FF2E63',
     glow: 'rgba(255, 46, 99, 0.25)',
+    badge: 'SWIPE ❤️',
     activeCount: '36 dates planned',
   },
   {
@@ -100,6 +101,8 @@ export default function ModesScreen() {
   const handleSelectMode = (item: ModeCardItem) => {
     if (item.key === 'blind_date') {
       router.push('/blind-date' as any);
+    } else if (item.key === 'dating') {
+      router.push('/dating' as any);
     } else {
       router.push({
         pathname: '/',
@@ -174,9 +177,8 @@ export default function ModesScreen() {
                   </View>
 
                   {item.badge ? (
-                    <View style={styles.specialBadge}>
-                      <Text style={styles.specialBadgeText}>2 MODES</Text>
-                      <PremiumEmoji name="fire" size={12} style={{ marginLeft: 3 }} />
+                    <View style={[styles.specialBadge, { backgroundColor: item.color }]}>
+                      <Text style={styles.specialBadgeText}>{item.badge}</Text>
                     </View>
                   ) : (
                     <View style={styles.arrowIcon}>
