@@ -20,12 +20,13 @@ import { useChatStore } from '../../store/useChatStore';
 import { Colors, ActivityModeKey } from '../../theme/colors';
 import { TimeFilter } from '../../types/activity';
 import { Spacing, Radii } from '../../theme';
+import PremiumEmoji from '../../components/PremiumEmoji';
 
 const ALL_MODES: ActivityModeKey[] = ['clubbing', 'sports', 'dating', 'gaming', 'travel', 'blind_date'];
 
-const TIME_FILTERS: { key: TimeFilter; label: string }[] = [
+const TIME_FILTERS: { key: TimeFilter; label: string; emoji?: string }[] = [
   { key: 'all', label: 'All Times' },
-  { key: 'tonight', label: 'Tonight 🔥' },
+  { key: 'tonight', label: 'Tonight', emoji: 'fire' },
   { key: 'this_weekend', label: 'This Weekend' },
   { key: 'upcoming', label: 'Upcoming' },
 ];
@@ -139,14 +140,19 @@ export default function FeedScreen() {
               ]}
               onPress={() => setSelectedTimeFilter(tf.key)}
             >
-              <Text
-                style={[
-                  styles.timeFilterText,
-                  selectedTimeFilter === tf.key && styles.timeFilterTextActive,
-                ]}
-              >
-                {tf.label}
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Text
+                  style={[
+                    styles.timeFilterText,
+                    selectedTimeFilter === tf.key && styles.timeFilterTextActive,
+                  ]}
+                >
+                  {tf.label}
+                </Text>
+                {tf.emoji ? (
+                  <PremiumEmoji name={tf.emoji} size={13} style={{ marginLeft: 4 }} />
+                ) : null}
+              </View>
             </TouchableOpacity>
           ))}
         </View>

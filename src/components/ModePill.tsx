@@ -2,6 +2,7 @@ import React from 'react';
 import { TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { Colors, ActivityModeKey } from '../theme/colors';
 import { Spacing, Radii } from '../theme';
+import PremiumEmoji from './PremiumEmoji';
 
 interface ModePillProps {
   modeKey: ActivityModeKey | 'all';
@@ -17,8 +18,9 @@ export const ModePill: React.FC<ModePillProps> = ({ modeKey, isSelected, onPress
         onPress={onPress}
         activeOpacity={0.8}
       >
+        <PremiumEmoji name="sparkles" size={15} style={{ marginRight: 6 }} />
         <Text style={[styles.text, isSelected ? styles.textSelected : styles.textDefault]}>
-          ✨ All Vibes
+          All Vibes
         </Text>
       </TouchableOpacity>
     );
@@ -44,7 +46,7 @@ export const ModePill: React.FC<ModePillProps> = ({ modeKey, isSelected, onPress
       onPress={onPress}
       activeOpacity={0.8}
     >
-      <Text style={styles.emoji}>{mode.emoji}</Text>
+      <PremiumEmoji name={mode.emoji} size={15} style={{ marginRight: 6 }} />
       <Text
         style={[
           styles.text,

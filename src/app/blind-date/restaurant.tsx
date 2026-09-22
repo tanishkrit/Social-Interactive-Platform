@@ -18,6 +18,7 @@ import {
 } from '../../store/useBlindDateStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { Spacing, Radii } from '../../theme';
+import PremiumEmoji from '../../components/PremiumEmoji';
 
 export default function RestaurantBlindDateScreen() {
   const router = useRouter();
@@ -207,7 +208,7 @@ export default function RestaurantBlindDateScreen() {
           <View style={styles.confirmedMatchCard}>
             <View style={styles.confirmedHeaderRow}>
               <View style={styles.confirmedBadge}>
-                <Ionicons name="checkmark-done" size={14} color="#10B981" />
+                <PremiumEmoji name="check" size={14} style={{ marginRight: 5 }} />
                 <Text style={styles.confirmedBadgeText}>MYSTERY TABLE RESERVED</Text>
               </View>
               <Text style={styles.matchScoreText}>{restaurantMysteryPartner.compatibilityScore}% Chemistry Fit</Text>
@@ -241,8 +242,14 @@ export default function RestaurantBlindDateScreen() {
             </View>
 
             <View style={styles.reservationSummary}>
-              <Text style={styles.resVenueTitle}>📍 {selectedVenue.name}</Text>
-              <Text style={styles.resSlotText}>🕒 {selectedSlot} • Table for 2 Reserved</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
+                <PremiumEmoji name="custom_restaurant" size={20} style={{ marginRight: 6 }} />
+                <Text style={styles.resVenueTitle}>{selectedVenue.name}</Text>
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
+                <PremiumEmoji name="glasses" size={16} style={{ marginRight: 6 }} />
+                <Text style={styles.resSlotText}>{selectedSlot} • Table for 2 Reserved</Text>
+              </View>
               <Text style={styles.resRuleText}>
                 Photos stay veiled until you both arrive or tap "Unveil Identity" in chat.
               </Text>

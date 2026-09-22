@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ActivityItem } from '../types/activity';
 import { Colors } from '../theme/colors';
 import { Spacing, Radii, Shadows } from '../theme';
+import PremiumEmoji from './PremiumEmoji';
 
 interface ActivityCardProps {
   activity: ActivityItem;
@@ -50,7 +51,7 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({
               },
             ]}
           >
-            <Text style={styles.modeEmoji}>{modeConfig.emoji}</Text>
+            <PremiumEmoji name={modeConfig.emoji} size={15} style={{ marginRight: 5 }} />
             <Text style={[styles.modeText, { color: modeConfig.primary }]}>
               {modeConfig.title}
             </Text>

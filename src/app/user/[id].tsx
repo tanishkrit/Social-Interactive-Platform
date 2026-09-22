@@ -20,6 +20,7 @@ import { useChatStore } from '../../store/useChatStore';
 import { Colors } from '../../theme/colors';
 import { Spacing, Radii, Shadows } from '../../theme';
 import { PhotoItem } from '../../types/user';
+import PremiumEmoji from '../../components/PremiumEmoji';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const PHOTO_HEIGHT = 440;
@@ -392,7 +393,7 @@ export default function UserProfileScreen() {
                       { backgroundColor: mode.soft, borderColor: mode.primary },
                     ]}
                   >
-                    <Text style={styles.modeEmoji}>{mode.emoji}</Text>
+                    <PremiumEmoji name={mode.emoji} size={15} style={{ marginRight: 6 }} />
                     <Text style={[styles.modeTitle, { color: mode.primary }]}>
                       {mode.title}
                     </Text>

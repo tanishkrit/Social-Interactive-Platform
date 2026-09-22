@@ -14,6 +14,7 @@ import { useChatStore } from '../../store/useChatStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { Colors } from '../../theme/colors';
 import { Spacing, Radii } from '../../theme';
+import PremiumEmoji from '../../components/PremiumEmoji';
 
 type ChatFilterTab = 'all' | 'squad' | 'direct' | 'blind_date';
 
@@ -118,7 +119,7 @@ export default function ConnectionsScreen() {
                         { backgroundColor: modeConfig.primary },
                       ]}
                     >
-                      <Text style={{ fontSize: 9 }}>{modeConfig.emoji}</Text>
+                      <PremiumEmoji name={modeConfig.emoji} size={11} />
                     </View>
                   )}
                 </TouchableOpacity>

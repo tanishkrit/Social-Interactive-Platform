@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../theme/colors';
 import { Spacing, Radii } from '../theme';
+import PremiumEmoji from './PremiumEmoji';
 
 interface BlindDateBannerProps {
   onEnterLounge: () => void;
@@ -20,7 +21,7 @@ export const BlindDateBanner: React.FC<BlindDateBannerProps> = ({ onEnterLounge 
       >
         <View style={styles.contentRow}>
           <View style={styles.iconAura}>
-            <Ionicons name="eye-off" size={26} color="#C084FC" />
+            <PremiumEmoji name="custom_blind_date" size={32} glowing glowColor="#C084FC" />
           </View>
 
           <View style={styles.textContainer}>

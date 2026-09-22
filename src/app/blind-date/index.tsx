@@ -10,6 +10,7 @@ import {
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radii } from '../../theme';
+import PremiumEmoji from '../../components/PremiumEmoji';
 
 export default function BlindDateHubScreen() {
   const router = useRouter();
@@ -63,7 +64,7 @@ export default function BlindDateHubScreen() {
             <View style={styles.badgeOffline}>
               <Text style={styles.badgeOfflineText}>EXPERIENCE 1 • OFFLINE HANGOUT</Text>
             </View>
-            <Text style={styles.emojiDecor}>🍽️</Text>
+            <PremiumEmoji name="custom_restaurant" size={38} glowing glowColor="#A855F7" />
           </View>
 
           <Text style={styles.expTitle}>Same-Place Restaurant Blind Date</Text>
@@ -103,7 +104,7 @@ export default function BlindDateHubScreen() {
             <View style={styles.badgeSpeed}>
               <Text style={styles.badgeSpeedText}>EXPERIENCE 2 • 120s RAPID-FIRE</Text>
             </View>
-            <Text style={styles.emojiDecor}>⚡</Text>
+            <PremiumEmoji name="lightning" size={34} glowing glowColor="#FF2E63" />
           </View>
 
           <Text style={styles.expTitle}>2-Minute Rapid-Fire Speed Chat</Text>
@@ -115,13 +116,13 @@ export default function BlindDateHubScreen() {
           <View style={styles.rulesCard}>
             <Text style={styles.rulesHeader}>HOW THE 2-MINUTE DECISION WORKS:</Text>
             <View style={styles.ruleItem}>
-              <Text style={styles.ruleIcon}>🟢</Text>
+              <PremiumEmoji name="check" size={20} containerStyle={{ marginRight: 8, marginTop: 2 }} />
               <Text style={styles.ruleText}>
                 <Text style={{ fontWeight: '800', color: '#10B981' }}>Both choose Yes:</Text> Identities unveil! Added to your Direct Messages to keep chatting.
               </Text>
             </View>
             <View style={styles.ruleItem}>
-              <Text style={styles.ruleIcon}>⚪</Text>
+              <PremiumEmoji name="cross" size={20} containerStyle={{ marginRight: 8, marginTop: 2 }} />
               <Text style={styles.ruleText}>
                 <Text style={{ fontWeight: '800', color: '#E2E8F0' }}>Either chooses No:</Text> Chat ends privately with zero embarrassment. Immediately rematch with someone new.
               </Text>
@@ -133,8 +134,8 @@ export default function BlindDateHubScreen() {
             onPress={() => router.push('/blind-date/speed-chat' as any)}
             activeOpacity={0.85}
           >
-            <Ionicons name="flash" size={16} color="#FFFFFF" style={{ marginRight: 6 }} />
-            <Text style={styles.actionBtnText}>Start 2-Minute Speed Chat ⚡</Text>
+            <PremiumEmoji name="lightning" size={18} style={{ marginRight: 6 }} />
+            <Text style={styles.actionBtnText}>Start 2-Minute Speed Chat</Text>
           </TouchableOpacity>
         </View>
 

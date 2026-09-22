@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors, ActivityModeKey } from '../theme/colors';
 import { useAppStore } from '../store/useAppStore';
 import { Spacing, Radii } from '../theme';
+import PremiumEmoji from './PremiumEmoji';
 
 interface CreateActivityModalProps {
   visible: boolean;
@@ -113,7 +114,7 @@ export const CreateActivityModal: React.FC<CreateActivityModalProps> = ({ visibl
                     ]}
                     onPress={() => setSelectedMode(key)}
                   >
-                    <Text style={styles.modeEmoji}>{mode.emoji}</Text>
+                    <PremiumEmoji name={mode.emoji} size={16} style={{ marginRight: 6 }} />
                     <Text
                       style={[
                         styles.modeTitle,

@@ -18,6 +18,7 @@ import { useChatStore } from '../../store/useChatStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { Colors } from '../../theme/colors';
 import { Spacing, Radii } from '../../theme';
+import PremiumEmoji from '../../components/PremiumEmoji';
 
 export default function ChatDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -105,7 +106,7 @@ export default function ChatDetailScreen() {
                   {room.title}
                 </Text>
                 {modeConfig && (
-                  <Text style={{ marginLeft: 6, fontSize: 13 }}>{modeConfig.emoji}</Text>
+                  <PremiumEmoji name={modeConfig.emoji} size={15} style={{ marginLeft: 6 }} />
                 )}
               </View>
               <Text style={styles.headerSubtitle} numberOfLines={1}>

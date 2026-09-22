@@ -17,6 +17,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useBlindDateStore, RAPID_ICEBREAKERS } from '../../store/useBlindDateStore';
 import { Spacing, Radii } from '../../theme';
+import PremiumEmoji from '../../components/PremiumEmoji';
 
 export default function SpeedChatScreen() {
   const router = useRouter();
@@ -165,7 +166,7 @@ export default function SpeedChatScreen() {
               ]}
             />
             <View style={styles.radarCenterCircle}>
-              <Ionicons name="flash" size={32} color="#EC4899" />
+              <PremiumEmoji name="lightning" size={36} glowing glowColor="#EC4899" />
             </View>
           </View>
 
@@ -224,14 +225,15 @@ export default function SpeedChatScreen() {
 
             {/* Circular Timer Display */}
             <View style={[styles.timerBadge, { borderColor: timerColor }]}>
-              <Ionicons name="timer-outline" size={12} color={timerColor} style={{ marginRight: 3 }} />
+              <PremiumEmoji name="stopwatch" size={13} style={{ marginRight: 4 }} />
               <Text style={[styles.timerBadgeText, { color: timerColor }]}>
                 {formatTimer(speedChatTimeLeft)}
               </Text>
             </View>
 
             <TouchableOpacity onPress={openDecisionModal} style={styles.decideEarlyBtn}>
-              <Text style={styles.decideEarlyText}>Vote ⚡</Text>
+              <PremiumEmoji name="lightning" size={13} style={{ marginRight: 3 }} />
+              <Text style={styles.decideEarlyText}>Vote</Text>
             </TouchableOpacity>
           </View>
 
@@ -242,7 +244,7 @@ export default function SpeedChatScreen() {
                 <Text style={styles.icebreakerTagText}>RAPID ICEBREAKER</Text>
               </View>
               <TouchableOpacity onPress={nextIcebreaker} style={styles.shuffleBtn}>
-                <Ionicons name="shuffle" size={14} color="#EC4899" />
+                <PremiumEmoji name="dice" size={14} style={{ marginRight: 4 }} />
                 <Text style={styles.shuffleText}>New Prompt</Text>
               </TouchableOpacity>
             </View>
@@ -324,7 +326,7 @@ export default function SpeedChatScreen() {
         <View style={styles.decisionModalBackdrop}>
           <View style={styles.decisionCard}>
             <View style={styles.decisionEmojiBadge}>
-              <Text style={{ fontSize: 32 }}>⏱️</Text>
+              <PremiumEmoji name="stopwatch" size={42} glowing glowColor="#A855F7" />
             </View>
 
             <Text style={styles.decisionTitle}>2 Minutes Complete!</Text>
@@ -347,7 +349,7 @@ export default function SpeedChatScreen() {
                 onPress={() => submitSpeedChatDecision('no')}
                 activeOpacity={0.85}
               >
-                <Ionicons name="close" size={24} color="#EF4444" />
+                <PremiumEmoji name="cross" size={20} style={{ marginRight: 6 }} />
                 <Text style={styles.decisionBtnNoText}>Pass (No)</Text>
               </TouchableOpacity>
 
@@ -356,7 +358,7 @@ export default function SpeedChatScreen() {
                 onPress={() => submitSpeedChatDecision('yes')}
                 activeOpacity={0.85}
               >
-                <Ionicons name="heart" size={22} color="#FFFFFF" />
+                <PremiumEmoji name="heart" size={20} style={{ marginRight: 6 }} />
                 <Text style={styles.decisionBtnYesText}>Connect (Yes)</Text>
               </TouchableOpacity>
             </View>
@@ -370,7 +372,10 @@ export default function SpeedChatScreen() {
       {speedChatStatus === 'matched' && currentPartner && (
         <View style={styles.resultContainer}>
           <View style={styles.celebrationCard}>
-            <Text style={styles.sparkleHeading}>✨ MUTUAL CHEMISTRY UNLOCKED ✨</Text>
+            <View style={{ alignItems: 'center', marginBottom: 12 }}>
+              <PremiumEmoji name="party_popper" size={48} glowing glowColor="#10B981" />
+            </View>
+            <Text style={styles.sparkleHeading}>MUTUAL CHEMISTRY UNLOCKED</Text>
             <Text style={styles.matchTitle}>Both of you chose Yes!</Text>
             <Text style={styles.matchSub}>
               Identities unveiled. Your conversation moves to Direct Messages so you can keep chatting and plan a hangout.
@@ -413,7 +418,7 @@ export default function SpeedChatScreen() {
               onPress={startSpeedChatMatch}
               activeOpacity={0.8}
             >
-              <Ionicons name="flash" size={16} color="#EC4899" style={{ marginRight: 6 }} />
+              <PremiumEmoji name="lightning" size={16} style={{ marginRight: 6 }} />
               <Text style={styles.speedChatAgainText}>Speed Chat Another Person</Text>
             </TouchableOpacity>
           </View>
@@ -427,7 +432,7 @@ export default function SpeedChatScreen() {
         <View style={styles.resultContainer}>
           <View style={styles.declinedCard}>
             <View style={styles.declinedIconCircle}>
-              <Ionicons name="sparkles" size={28} color="#94A3B8" />
+              <PremiumEmoji name="sparkles" size={28} />
             </View>
 
             <Text style={styles.declinedTitle}>Connection Ended Privately</Text>
@@ -440,8 +445,8 @@ export default function SpeedChatScreen() {
               onPress={startSpeedChatMatch}
               activeOpacity={0.85}
             >
-              <Ionicons name="flash" size={18} color="#FFFFFF" style={{ marginRight: 6 }} />
-              <Text style={styles.meetNextPersonText}>Meet Next Person ⚡</Text>
+              <PremiumEmoji name="lightning" size={18} style={{ marginRight: 6 }} />
+              <Text style={styles.meetNextPersonText}>Meet Next Person</Text>
             </TouchableOpacity>
 
             <TouchableOpacity

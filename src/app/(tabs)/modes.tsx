@@ -12,6 +12,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, ActivityModeKey } from '../../theme/colors';
 import { Spacing, Radii } from '../../theme';
+import PremiumEmoji from '../../components/PremiumEmoji';
 
 const { width } = Dimensions.get('window');
 const GRID_GAP = 12;
@@ -34,7 +35,7 @@ const MODES_DATA: ModeCardItem[] = [
     key: 'clubbing',
     title: 'Clubbing Partner',
     tagline: 'Raves, VIP tables, festivals & nightlife',
-    emoji: '🎉',
+    emoji: 'custom_clubbing',
     iconName: 'sparkles',
     color: '#FF5E36',
     glow: 'rgba(255, 94, 54, 0.25)',
@@ -44,7 +45,7 @@ const MODES_DATA: ModeCardItem[] = [
     key: 'sports',
     title: 'Sports Partner',
     tagline: 'Padel, gym sessions, runs & matches',
-    emoji: '🏆',
+    emoji: 'custom_sports',
     iconName: 'trophy',
     color: '#FFD600',
     glow: 'rgba(255, 214, 0, 0.25)',
@@ -54,7 +55,7 @@ const MODES_DATA: ModeCardItem[] = [
     key: 'dating',
     title: 'Dating Partner',
     tagline: 'Authentic 1-on-1 dates & chemistry',
-    emoji: '❤️',
+    emoji: 'custom_dating',
     iconName: 'heart',
     color: '#FF2E63',
     glow: 'rgba(255, 46, 99, 0.25)',
@@ -64,7 +65,7 @@ const MODES_DATA: ModeCardItem[] = [
     key: 'blind_date',
     title: 'Blind Date',
     tagline: 'Restaurant match & 2-min speed chat',
-    emoji: '👀',
+    emoji: 'custom_blind_date',
     iconName: 'eye-off',
     color: '#A855F7',
     glow: 'rgba(168, 85, 247, 0.35)',
@@ -75,7 +76,7 @@ const MODES_DATA: ModeCardItem[] = [
     key: 'travel',
     title: 'Travel Companion',
     tagline: 'Weekend trips, roadtrips & wanderlust',
-    emoji: '✈️',
+    emoji: 'custom_travel',
     iconName: 'airplane',
     color: '#00D2FC',
     glow: 'rgba(0, 210, 252, 0.25)',
@@ -85,7 +86,7 @@ const MODES_DATA: ModeCardItem[] = [
     key: 'gaming',
     title: 'Gaming Buddy',
     tagline: 'Co-op, LAN, ranked raids & tournaments',
-    emoji: '🎮',
+    emoji: 'custom_gaming',
     iconName: 'game-controller',
     color: '#00F59B',
     glow: 'rgba(0, 245, 155, 0.25)',
@@ -124,8 +125,8 @@ export default function ModesScreen() {
           onPress={() => router.push('/blind-date' as any)}
           activeOpacity={0.8}
         >
-          <Ionicons name="sparkles" size={16} color="#A855F7" />
-          <Text style={styles.mysteryHubBtnText}>Blind Date ⚡</Text>
+          <PremiumEmoji name="custom_blind_date" size={18} style={{ marginRight: 6 }} />
+          <Text style={styles.mysteryHubBtnText}>Blind Date Hub</Text>
         </TouchableOpacity>
       </View>
 
@@ -166,15 +167,16 @@ export default function ModesScreen() {
                   <View
                     style={[
                       styles.iconCircle,
-                      { backgroundColor: `${item.color}20`, borderColor: `${item.color}40` },
+                      { backgroundColor: `${item.color}15`, borderColor: `${item.color}45` },
                     ]}
                   >
-                    <Text style={styles.emojiText}>{item.emoji}</Text>
+                    <PremiumEmoji name={item.emoji} size={42} glowing glowColor={item.color} />
                   </View>
 
                   {item.badge ? (
                     <View style={styles.specialBadge}>
-                      <Text style={styles.specialBadgeText}>{item.badge}</Text>
+                      <Text style={styles.specialBadgeText}>2 MODES</Text>
+                      <PremiumEmoji name="fire" size={12} style={{ marginLeft: 3 }} />
                     </View>
                   ) : (
                     <View style={styles.arrowIcon}>
@@ -228,16 +230,16 @@ export default function ModesScreen() {
           {/* 2 Modes Quick Preview Row */}
           <View style={styles.previewDualModesRow}>
             <View style={styles.miniModePreview}>
-              <Text style={styles.miniModeEmoji}>🍽️</Text>
-              <View style={{ flex: 1 }}>
+              <PremiumEmoji name="custom_restaurant" size={30} />
+              <View style={{ flex: 1, marginLeft: 8 }}>
                 <Text style={styles.miniModeTitle}>Same Restaurant Match</Text>
                 <Text style={styles.miniModeSub}>Veiled table date at top spots</Text>
               </View>
             </View>
 
             <View style={styles.miniModePreview}>
-              <Text style={styles.miniModeEmoji}>⚡</Text>
-              <View style={{ flex: 1 }}>
+              <PremiumEmoji name="lightning" size={26} />
+              <View style={{ flex: 1, marginLeft: 8 }}>
                 <Text style={styles.miniModeTitle}>2-Min Speed Chat</Text>
                 <Text style={styles.miniModeSub}>Rapid icebreakers & Yes/No</Text>
               </View>
@@ -351,17 +353,20 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   iconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
+    width: 48,
+    height: 48,
+    borderRadius: 14,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
   emojiText: {
     fontSize: 20,
   },
   specialBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#A855F7',
     paddingHorizontal: 7,
     paddingVertical: 3,
