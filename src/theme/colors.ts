@@ -1,117 +1,89 @@
-export type ActivityModeKey =
-  | 'dating'
-  | 'blind_date'
-  | 'travel'
-  | 'gaming'
-  | 'clubbing'
-  | 'sports';
-
-export interface ModeConfig {
-  key: ActivityModeKey;
-  label: string;
-  emoji: string;
-  tagline: string;
-  accent: string;
-  gradient: [string, string];
-  glow: string;
-  badgeBg: string;
-  iconName: string;
-}
-
-export const MODE_CONFIGS: Record<ActivityModeKey, ModeConfig> = {
-  dating: {
-    key: 'dating',
-    label: 'Dating Partner',
-    emoji: '❤️',
-    tagline: 'Romance, dates & deep sparks',
-    accent: '#FF2E63',
-    gradient: ['#FF2E63', '#FF0055'],
-    glow: 'rgba(255, 46, 99, 0.35)',
-    badgeBg: 'rgba(255, 46, 99, 0.15)',
-    iconName: 'heart',
-  },
-  blind_date: {
-    key: 'blind_date',
-    label: 'Blind Date',
-    emoji: '👀',
-    tagline: 'Mystery aura & personality first',
-    accent: '#A855F7',
-    gradient: ['#A855F7', '#7C3AED'],
-    glow: 'rgba(168, 85, 247, 0.35)',
-    badgeBg: 'rgba(168, 85, 247, 0.15)',
-    iconName: 'eye',
-  },
-  travel: {
-    key: 'travel',
-    label: 'Travel Companion',
-    emoji: '✈️',
-    tagline: 'Getaways, roadtrips & treks',
-    accent: '#00D2FF',
-    gradient: ['#00D2FF', '#0284C7'],
-    glow: 'rgba(0, 210, 255, 0.35)',
-    badgeBg: 'rgba(0, 210, 255, 0.15)',
-    iconName: 'paper-plane',
-  },
-  gaming: {
-    key: 'gaming',
-    label: 'Gaming Buddy',
-    emoji: '🎮',
-    tagline: 'Co-op quests, Discord & ranked runs',
-    accent: '#00F59B',
-    gradient: ['#00F59B', '#059669'],
-    glow: 'rgba(0, 245, 155, 0.35)',
-    badgeBg: 'rgba(0, 245, 155, 0.15)',
-    iconName: 'gamepad',
-  },
-  clubbing: {
-    key: 'clubbing',
-    label: 'Clubbing Partner',
-    emoji: '🎉',
-    tagline: 'Raves, rooftop lounges & nightlife',
-    accent: '#FF007F',
-    gradient: ['#FF007F', '#C026D3'],
-    glow: 'rgba(255, 0, 127, 0.35)',
-    badgeBg: 'rgba(255, 0, 127, 0.15)',
-    iconName: 'music',
-  },
-  sports: {
-    key: 'sports',
-    label: 'Sports Partner',
-    emoji: '🏆',
-    tagline: 'Tennis, gym spotters, cycling & games',
-    accent: '#FF9500',
-    gradient: ['#FF9500', '#EA580C'],
-    glow: 'rgba(255, 149, 0, 0.35)',
-    badgeBg: 'rgba(255, 149, 0, 0.15)',
-    iconName: 'trophy',
-  },
-};
-
-export const LuxuryDark = {
+export const Colors = {
+  // Base Obsidian & Deep Surfaces
   background: '#07080C',
-  backgroundAlt: '#0E1017',
+  backgroundSecondary: '#0C0E17',
   card: '#141724',
-  cardElevated: '#1B2032',
+  cardElevated: '#1B1F33',
   cardBorder: 'rgba(255, 255, 255, 0.08)',
-  cardBorderGlow: 'rgba(255, 255, 255, 0.16)',
-  cardGlass: 'rgba(20, 23, 36, 0.85)',
-  
-  text: '#FFFFFF',
-  textSecondary: '#949EB2',
-  textMuted: '#586174',
-  
-  primary: '#6366F1',
-  primaryGradient: ['#6366F1', '#4F46E5'] as [string, string],
-  accentGold: '#FFD700',
-  success: '#10B981',
-  danger: '#EF4444',
-  warning: '#F59E0B',
-  
-  tabBarBg: '#0B0D13',
-  tabBarBorder: 'rgba(255, 255, 255, 0.06)',
-};
+  cardBorderActive: 'rgba(255, 255, 255, 0.22)',
 
-export default {
-  LuxuryDark,
-  MODE_CONFIGS,
-};
+  // Typography
+  textPrimary: '#FFFFFF',
+  textSecondary: '#94A3B8',
+  textMuted: '#64748B',
+  textTertiary: '#475569',
+
+  // System & Accents
+  accent: '#6366F1', // Indigo signature
+  accentGlow: 'rgba(99, 102, 241, 0.35)',
+  success: '#10B981',
+  warning: '#F59E0B',
+  danger: '#EF4444',
+  dangerGlow: 'rgba(239, 68, 68, 0.25)',
+
+  // The 6 Signature Activity Modes
+  modes: {
+    dating: {
+      id: 'dating',
+      title: 'Dating Partner',
+      icon: 'heart',
+      emoji: '❤️',
+      primary: '#FF2E63',
+      glow: 'rgba(255, 46, 99, 0.35)',
+      soft: 'rgba(255, 46, 99, 0.12)',
+      tagline: 'Authentic 1-on-1 dates & chemistry',
+    },
+    blind_date: {
+      id: 'blind_date',
+      title: 'Blind Date',
+      icon: 'eye-off',
+      emoji: '👀',
+      primary: '#A855F7',
+      glow: 'rgba(168, 85, 247, 0.35)',
+      soft: 'rgba(168, 85, 247, 0.12)',
+      tagline: 'Mystery match. Unveil when ready.',
+    },
+    travel: {
+      id: 'travel',
+      title: 'Travel Companion',
+      icon: 'airplane',
+      emoji: '✈️',
+      primary: '#00D2FC',
+      glow: 'rgba(0, 210, 252, 0.35)',
+      soft: 'rgba(0, 210, 252, 0.12)',
+      tagline: 'Weekend trips, roadtrips & wanderlust',
+    },
+    gaming: {
+      id: 'gaming',
+      title: 'Gaming Buddy',
+      icon: 'game-controller',
+      emoji: '🎮',
+      primary: '#00F59B',
+      glow: 'rgba(0, 245, 155, 0.35)',
+      soft: 'rgba(0, 245, 155, 0.12)',
+      tagline: 'Co-op, LAN, ranked raids & tournaments',
+    },
+    clubbing: {
+      id: 'clubbing',
+      title: 'Clubbing Partner',
+      icon: 'sparkles',
+      emoji: '🎉',
+      primary: '#FF5E36',
+      glow: 'rgba(255, 94, 54, 0.35)',
+      soft: 'rgba(255, 94, 54, 0.12)',
+      tagline: 'Raves, VIP tables, festivals & nightlife',
+    },
+    sports: {
+      id: 'sports',
+      title: 'Sports Partner',
+      icon: 'trophy',
+      emoji: '🏆',
+      primary: '#FFD600',
+      glow: 'rgba(255, 214, 0, 0.35)',
+      soft: 'rgba(255, 214, 0, 0.12)',
+      tagline: 'Padel, gym spots, runs & pickup matches',
+    },
+  },
+} as const;
+
+export type ActivityModeKey = keyof typeof Colors.modes;

@@ -1,0 +1,70 @@
+import { UserProfile } from '../types/user';
+
+export const TAKEN_USERNAMES = new Set([
+  'admin',
+  'system',
+  'dt_official',
+  'marcus_padel',
+  'elena_dj',
+  'chloe_art',
+  'ryo_apex',
+  'maya_trail',
+  'viktor_synth',
+  'secret_selector',
+]);
+
+export const VIBE_TAG_OPTIONS = [
+  'Deep House',
+  'Padel 3.5+',
+  'Specialty Coffee',
+  'Natural Wine',
+  'Bouldering',
+  'Indie RPGs',
+  'Boiler Room',
+  'Film Photography',
+  'Road Trips',
+  'Matcha Ceremony',
+  'Vinyl Records',
+  'HIIT & Hyrox',
+  'Live Jazz',
+  'Contemporary Art',
+  'Sushi Omakase',
+  'Alpine Hiking',
+  'Secret Speakeasy',
+  'Anime & Manga',
+  'Board Games',
+];
+
+export const DEFAULT_USER_PROFILE: UserProfile = {
+  id: 'usr-current',
+  name: 'Tanish K',
+  username: 'tanish_k',
+  email: 'tanish@dt.app',
+  avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&auto=format&fit=crop&q=80',
+  photos: [
+    'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=800&auto=format&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=800&auto=format&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800&auto=format&fit=crop&q=80',
+  ],
+  age: 25,
+  dob: '2001-04-15',
+  city: 'Downtown Metro',
+  bio: 'Building experiences, playing padel on weekends, and looking for techno & travel squads.',
+  rating: 4.96,
+  hangoutsCompleted: 18,
+  verified: true,
+  activeModes: ['clubbing', 'sports', 'travel', 'gaming'],
+  vibeTags: ['Deep House', 'Padel 3.5+', 'Specialty Coffee', 'Road Trips'],
+  badges: [
+    { id: 'b1', name: 'Top Host', icon: 'star', color: '#F59E0B' },
+    { id: 'b2', name: 'Reliable 100%', icon: 'shield-checkmark', color: '#10B981' },
+    { id: 'b3', name: 'Verified ID', icon: 'checkmark-circle', color: '#6366F1' },
+  ],
+  privacy: {
+    showAge: true,
+    showDistance: true,
+    incognitoMode: false,
+    allowSquadInvites: true,
+  },
+  createdAt: '2026-01-10',
+};

@@ -1,169 +1,123 @@
 import { create } from 'zustand';
-import { CURRENT_USER, SEED_ACTIVITIES, SEED_BLIND_DATE, SEED_INVITES } from '../data/seedActivities';
-import { ActivityListing, BlindDateMatch, ConnectionInvite, UserProfile } from '../types/activity';
+import { ActivityItem, TimeFilter } from '../types/activity';
 import { ActivityModeKey } from '../theme/colors';
+import { SEED_ACTIVITIES } from '../data/seedActivities';
+import { useAuthStore } from './useAuthStore';
+import { useChatStore } from './useChatStore';
 
-export type TimeFilter = 'all' | 'today' | 'weekend' | 'upcoming';
-
-interface AppState {
-  activeMode: ActivityModeKey | 'all';
+interface AppStoreState {
+  activities: ActivityItem[];
+  selectedMode: ActivityModeKey | null;
+  selectedTimeFilter: TimeFilter;
   searchQuery: string;
-  timeFilter: TimeFilter;
-  activities: ActivityListing[];
-  blindDate: BlindDateMatch;
-  invites: ConnectionInvite[];
-  userProfile: UserProfile;
-  savedActivityIds: string[];
-  joinedActivityIds: string[];
-  activeDetailActivity: ActivityListing | null;
-  isCreateModalOpen: boolean;
 
   // Actions
-  setActiveMode: (mode: ActivityModeKey | 'all') => void;
+  setSelectedMode: (mode: ActivityModeKey | null) => void;
+  setSelectedTimeFilter: (filter: TimeFilter) => void;
   setSearchQuery: (query: string) => void;
-  setTimeFilter: (filter: TimeFilter) => void;
-  toggleSaveActivity: (id: string) => void;
-  toggleJoinActivity: (id: string) => void;
-  createActivity: (item: {
-    mode: ActivityModeKey;
-    title: string;
-    description: string;
-    venue: string;
-    city: string;
-    dateDisplay: string;
-    timeDisplay: string;
-    maxSpots: number;
-    vibes: string[];
-    costType: ActivityListing['costType'];
-  }) => void;
-  acceptInvite: (inviteId: string) => void;
-  declineInvite: (inviteId: string) => void;
-  advanceBlindDateStage: () => void;
-  openDetail: (activity: ActivityListing) => void;
-  closeDetail: () => void;
-  setCreateModalOpen: (open: boolean) => void;
+  toggleRsvp: (activityId: string) => void;
+  createActivity: (activity: Omit<ActivityItem, 'id' | 'host' | 'participants'>) => ActivityItem;
 }
 
-export const useAppStore = create<AppState>((set, get) => ({
-  activeMode: 'all',
-  searchQuery: '',
-  timeFilter: 'all',
+export const useAppStore = create<AppStoreState>((set, get) => ({
   activities: SEED_ACTIVITIES,
-  blindDate: SEED_BLIND_DATE,
-  invites: SEED_INVITES,
-  userProfile: CURRENT_USER,
-  savedActivityIds: ['act_1'],
-  joinedActivityIds: ['act_4'],
-  activeDetailActivity: null,
-  isCreateModalOpen: false,
+  selectedMode: null,
+  selectedTimeFilter: 'all',
+  searchQuery: '',
 
-  setActiveMode: (mode) => set({ activeMode: mode }),
-  setSearchQuery: (searchQuery) => set({ searchQuery }),
-  setTimeFilter: (timeFilter) => set({ timeFilter }),
+  setSelectedMode: (mode) => set({ selectedMode: mode }),
+  setSelectedTimeFilter: (filter) => set({ selectedTimeFilter: filter }),
+  setSearchQuery: (query) => set({ searchQuery: query }),
 
-  toggleSaveActivity: (id) =>
+  toggleRsvp: (activityId: string) => {
+    const user = useAuthStore.getState().user;
+    if (!user) return;
+
     set((state) => {
-      const isSaved = state.savedActivityIds.includes(id);
-      return {
-        savedActivityIds: isSaved
-          ? state.savedActivityIds.filter((item) => item !== id)
-          : [...state.savedActivityIds, id],
-      };
-    }),
+      const updated = state.activities.map((act) => {
+        if (act.id !== activityId) return act;
+        const alreadyRsvpd = !!act.isRsvpd;
+        const newIsRsvpd = !alreadyRsvpd;
 
-  toggleJoinActivity: (id) =>
-    set((state) => {
-      const isJoined = state.joinedActivityIds.includes(id);
-      const updatedJoined = isJoined
-        ? state.joinedActivityIds.filter((item) => item !== id)
-        : [...state.joinedActivityIds, id];
+        let participants = [...act.participants];
+        let spotsAvailable = act.spotsAvailable;
 
-      const updatedActivities = state.activities.map((act) => {
-        if (act.id === id) {
-          const delta = isJoined ? -1 : 1;
-          const newCount = Math.max(1, act.attendeesCount + delta);
-          return {
-            ...act,
-            attendeesCount: newCount,
-            status: newCount >= act.maxSpots ? ('full' as const) : ('open' as const),
-          };
+        if (newIsRsvpd) {
+          participants.push({
+            id: user.id,
+            name: user.name,
+            username: user.username,
+            avatar: user.avatar,
+          });
+          spotsAvailable = Math.max(0, spotsAvailable - 1);
+          // Auto-join or create chat room for this activity
+          setTimeout(() => {
+            useChatStore.getState().joinSquadRoom(act);
+          }, 50);
+        } else {
+          participants = participants.filter((p) => p.id !== user.id);
+          spotsAvailable = Math.min(act.spotsTotal, spotsAvailable + 1);
         }
-        return act;
+
+        return {
+          ...act,
+          isRsvpd: newIsRsvpd,
+          participants,
+          spotsAvailable,
+        };
       });
 
-      return {
-        joinedActivityIds: updatedJoined,
-        activities: updatedActivities,
-        activeDetailActivity:
-          state.activeDetailActivity?.id === id
-            ? {
-                ...state.activeDetailActivity,
-                attendeesCount: isJoined
-                  ? Math.max(1, state.activeDetailActivity.attendeesCount - 1)
-                  : state.activeDetailActivity.attendeesCount + 1,
-              }
-            : state.activeDetailActivity,
-      };
-    }),
+      return { activities: updated };
+    });
+  },
 
-  createActivity: (item) =>
-    set((state) => {
-      const newActivity: ActivityListing = {
-        id: `act_${Date.now()}`,
-        mode: item.mode,
-        title: item.title,
-        description: item.description,
-        venue: item.venue,
-        city: item.city || 'Downtown District',
-        distanceKm: 0.8,
-        dateDisplay: item.dateDisplay || 'Tonight',
-        timeDisplay: item.timeDisplay || '8:00 PM',
-        host: state.userProfile,
-        attendeesCount: 1,
-        maxSpots: item.maxSpots || 3,
-        vibes: item.vibes.length > 0 ? item.vibes : ['Fun', 'Good Energy', 'Spontaneous'],
-        costType: item.costType || 'split_equally',
-        status: 'open',
-      };
+  createActivity: (newActData) => {
+    const user = useAuthStore.getState().user;
+    const hostUser = user || {
+      id: 'usr-current',
+      name: 'Host',
+      username: 'host',
+      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&auto=format&fit=crop&q=80',
+      age: 25,
+      bio: 'Ready to connect!',
+      rating: 5.0,
+      hangoutsCompleted: 1,
+      verified: true,
+    };
 
-      return {
-        activities: [newActivity, ...state.activities],
-        joinedActivityIds: [...state.joinedActivityIds, newActivity.id],
-        isCreateModalOpen: false,
-      };
-    }),
-
-  acceptInvite: (inviteId) =>
-    set((state) => ({
-      invites: state.invites.map((inv) =>
-        inv.id === inviteId ? { ...inv, status: 'accepted' } : inv
-      ),
-    })),
-
-  declineInvite: (inviteId) =>
-    set((state) => ({
-      invites: state.invites.map((inv) =>
-        inv.id === inviteId ? { ...inv, status: 'declined' } : inv
-      ),
-    })),
-
-  advanceBlindDateStage: () =>
-    set((state) => {
-      const nextStage =
-        state.blindDate.revealStage === 'mystery'
-          ? 'chatting'
-          : state.blindDate.revealStage === 'chatting'
-          ? 'unveiled'
-          : 'mystery';
-      return {
-        blindDate: {
-          ...state.blindDate,
-          revealStage: nextStage,
+    const newActivity: ActivityItem = {
+      ...newActData,
+      id: `act-${Date.now()}`,
+      isRsvpd: true,
+      host: {
+        id: hostUser.id,
+        name: hostUser.name,
+        username: hostUser.username,
+        avatar: hostUser.avatar,
+        age: hostUser.age || 25,
+        bio: hostUser.bio || '',
+        rating: hostUser.rating || 5.0,
+        hangoutsCompleted: hostUser.hangoutsCompleted || 0,
+        verified: hostUser.verified || false,
+      },
+      participants: [
+        {
+          id: hostUser.id,
+          name: hostUser.name,
+          username: hostUser.username,
+          avatar: hostUser.avatar,
+          isHost: true,
         },
-      };
-    }),
+      ],
+    };
 
-  openDetail: (activity) => set({ activeDetailActivity: activity }),
-  closeDetail: () => set({ activeDetailActivity: null }),
-  setCreateModalOpen: (open) => set({ isCreateModalOpen: open }),
+    set((state) => ({
+      activities: [newActivity, ...state.activities],
+    }));
+
+    // Auto-create chat room for this new activity
+    useChatStore.getState().joinSquadRoom(newActivity);
+
+    return newActivity;
+  },
 }));

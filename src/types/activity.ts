@@ -1,65 +1,41 @@
 import { ActivityModeKey } from '../theme/colors';
 
-export type CostSplit = 'split_equally' | 'free' | 'host_treats' | 'byo';
+export type TimeFilter = 'all' | 'tonight' | 'this_weekend' | 'upcoming';
 
-export interface UserProfile {
+export interface ActivityParticipant {
   id: string;
   name: string;
-  age: number;
+  username: string; // e.g. @sara_adventures
   avatar: string;
-  bio: string;
-  isVerified: boolean;
-  rating: number;
-  completedHangouts: number;
-  city: string;
-  interests: string[];
-  activeModes: ActivityModeKey[];
-  badges: string[];
+  isHost?: boolean;
 }
 
-export interface ActivityListing {
+export interface ActivityItem {
   id: string;
   mode: ActivityModeKey;
   title: string;
   description: string;
-  venue: string;
-  city: string;
+  location: string;
+  venueName?: string;
   distanceKm: number;
-  dateDisplay: string;
-  timeDisplay: string;
-  host: UserProfile;
-  coverImage?: string;
-  attendeesCount: number;
-  maxSpots: number;
-  attendeeAvatars?: string[];
-  vibes: string[];
-  costType: CostSplit;
-  status: 'open' | 'filling_up' | 'full';
-  coverGradient?: [string, string];
-  isJoined?: boolean;
-  isSaved?: boolean;
-}
-
-export interface BlindDateMatch {
-  id: string;
-  mysteryAlias: string;
-  avatarBlur: string;
-  compatibilityScore: number;
-  interestsShared: string[];
-  revealStage: 'mystery' | 'chatting' | 'unveiled';
-  suggestedVenue: string;
-  vibeStatement: string;
-  secretTrait: string;
-  unveilTimeLeft: string;
-}
-
-export interface ConnectionInvite {
-  id: string;
-  activityId: string;
-  activityTitle: string;
-  mode: ActivityModeKey;
-  sender: UserProfile;
-  note: string;
-  status: 'pending' | 'accepted' | 'declined';
-  sentAt: string;
+  dateTime: string;
+  timeFilter: TimeFilter;
+  costSplit: 'Free' | 'Split equally' | 'Host covers' | 'Cover your own';
+  spotsAvailable: number;
+  spotsTotal: number;
+  coverImage: string;
+  host: {
+    id: string;
+    name: string;
+    username: string; // e.g. @marcus_padel
+    avatar: string;
+    age: number;
+    bio: string;
+    rating: number;
+    hangoutsCompleted: number;
+    verified: boolean;
+  };
+  participants: ActivityParticipant[];
+  tags: string[];
+  isRsvpd?: boolean;
 }
