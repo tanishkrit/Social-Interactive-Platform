@@ -20,6 +20,7 @@ import { Colors } from '../../theme/colors';
 import { Radii, Spacing } from '../../theme';
 import PremiumEmoji from '../../components/PremiumEmoji';
 import { HostReviewModal } from '../../components/HostReviewModal';
+import { HangoutTermsModal } from '../../components/HangoutTermsModal';
 
 const { width } = Dimensions.get('window');
 
@@ -33,6 +34,7 @@ export default function ActivityDetailScreen() {
   const currentUser = useAuthStore((s) => s.user);
 
   const [reviewModalVisible, setReviewModalVisible] = useState(false);
+  const [termsModalVisible, setTermsModalVisible] = useState(false);
 
   if (!activity) {
     return (
@@ -73,8 +75,35 @@ export default function ActivityDetailScreen() {
     ((userGender === 'Male' && isMaleFull) || (userGender === 'Female' && isFemaleFull));
 
   const handleJoinLeave = () => {
+    if (isRsvpd) {
+      Alert.alert(
+        'Leave Squad',
+        'Are you sure you want to leave this hangout? Your spot will be released to other companions.',
+        [
+          { text: 'Stay in Squad', style: 'cancel' },
+          {
+            text: 'Leave Hangout',
+            style: 'destructive',
+            onPress: () => {
+              const res = toggleRsvp(activity.id);
+              Alert.alert('Notice', res.message);
+            },
+          },
+        ]
+      );
+    } else {
+      // Must agree to Terms & Conditions before joining
+      setTermsModalVisible(true);
+    }
+  };
+
+  const handleConfirmTermsAndJoin = () => {
+    setTermsModalVisible(false);
     const res = toggleRsvp(activity.id);
-    Alert.alert(res.success ? 'Success' : 'Notice', res.message);
+    Alert.alert(
+      res.success ? "🎉 You're Down!" : 'Notice',
+      res.message || 'You have successfully joined the squad.'
+    );
   };
 
   const handleOpenChat = () => {
@@ -477,6 +506,14 @@ export default function ActivityDetailScreen() {
           </Text>
         </TouchableOpacity>
       </View>
+
+      {/* Terms & Conditions Commitment Modal */}
+      <HangoutTermsModal
+        visible={termsModalVisible}
+        activity={activity}
+        onClose={() => setTermsModalVisible(false)}
+        onConfirm={handleConfirmTermsAndJoin}
+      />
 
       {/* Host Review Modal */}
       <HostReviewModal

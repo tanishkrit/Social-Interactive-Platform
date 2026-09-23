@@ -91,7 +91,8 @@ const MODES_DATA: ModeCardItem[] = [
     iconName: 'game-controller',
     color: '#00F59B',
     glow: 'rgba(0, 245, 155, 0.25)',
-    activeCount: '15 squads online',
+    badge: '50+ GAMES 🎮',
+    activeCount: '54 games • 38 squads',
   },
 ];
 
@@ -103,6 +104,8 @@ export default function ModesScreen() {
       router.push('/blind-date' as any);
     } else if (item.key === 'dating') {
       router.push('/dating' as any);
+    } else if (item.key === 'gaming') {
+      router.push('/gaming' as any);
     } else {
       router.push({
         pathname: '/',

@@ -222,7 +222,7 @@ export default function FeedScreen() {
                 key={act.id}
                 activity={act}
                 onPress={() => router.push(`/activity/${act.id}` as any)}
-                onRsvp={() => toggleRsvp(act.id)}
+                onRsvp={() => router.push(`/activity/${act.id}` as any)}
                 onMessageHost={() => handleMessageHost(act.host)}
                 onPressHost={() => router.push(`/user/${act.host.username || act.host.id}` as any)}
               />
