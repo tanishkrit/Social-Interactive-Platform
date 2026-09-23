@@ -7,23 +7,38 @@ import { useAppStore } from '../store/useAppStore';
 interface Props {
   squad: GamingSquad;
   onPress?: () => void;
-  onJoinPress?: () => void;
+  onJoinPress?: (squad: GamingSquad) => void;
+  onOpenGroupChat?: (squad: GamingSquad) => void;
 }
 
-export const GamingSquadCard: React.FC<Props> = ({ squad, onPress, onJoinPress }) => {
+export const GamingSquadCard: React.FC<Props> = ({
+  squad,
+  onPress,
+  onJoinPress,
+  onOpenGroupChat,
+}) => {
   const toggleJoin = useAppStore((s) => s.toggleJoinGamingSquad);
-
-  const handleJoinLeave = () => {
-    if (onJoinPress) {
-      onJoinPress();
-    } else {
-      toggleJoin(squad.id);
-    }
-  };
 
   const isFull = squad.currentSpots >= squad.totalSpots;
   const isJoined = !!squad.isUserJoined;
   const spotsLeft = Math.max(0, squad.totalSpots - squad.currentSpots);
+  const isLiveNow =
+    squad.scheduledTime.toLowerCase().includes('now') ||
+    squad.scheduledTime.toLowerCase().includes('right now');
+
+  const handleAction = () => {
+    if (isJoined) {
+      if (onOpenGroupChat) {
+        onOpenGroupChat(squad);
+      }
+    } else {
+      if (onJoinPress) {
+        onJoinPress(squad);
+      } else {
+        toggleJoin(squad.id);
+      }
+    }
+  };
 
   return (
     <View
@@ -32,98 +47,137 @@ export const GamingSquadCard: React.FC<Props> = ({ squad, onPress, onJoinPress }
         isJoined && { borderColor: squad.themeColor || '#00F59B', borderWidth: 1.5 },
       ]}
     >
-      {/* Top Banner Row */}
-      <View style={styles.imageContainer}>
-        <Image source={{ uri: squad.gameCover }} style={styles.coverImage} />
-        <View style={styles.imageOverlay} />
+      {/* Tappable Card Area to Open Details */}
+      <TouchableOpacity activeOpacity={0.88} onPress={onPress}>
+        {/* Top Banner Row */}
+        <View style={styles.imageContainer}>
+          <Image source={{ uri: squad.gameCover }} style={styles.coverImage} />
+          <View style={styles.imageOverlay} />
 
-        {/* Top Badges */}
-        <View style={styles.topBadgesRow}>
-          <View style={[styles.gameBadge, { backgroundColor: squad.themeColor || '#00F59B' }]}>
-            <Text style={styles.gameBadgeText}>{squad.gameName.toUpperCase()}</Text>
+          {/* Top Badges */}
+          <View style={styles.topBadgesRow}>
+            <View style={[styles.gameBadge, { backgroundColor: squad.themeColor || '#00F59B' }]}>
+              <Text style={styles.gameBadgeText}>{squad.gameName.toUpperCase()}</Text>
+            </View>
+            <View style={styles.platformBadge}>
+              <Ionicons name="hardware-chip-outline" size={11} color="#94A3B8" />
+              <Text style={styles.platformBadgeText}>{squad.platform}</Text>
+            </View>
           </View>
-          <View style={styles.platformBadge}>
-            <Ionicons name="hardware-chip-outline" size={11} color="#94A3B8" />
-            <Text style={styles.platformBadgeText}>{squad.platform}</Text>
-          </View>
+
+          {/* Scheduled / Live time badge */}
+          {isLiveNow ? (
+            <View style={styles.liveTimeBadge}>
+              <View style={styles.livePulseDot} />
+              <Text style={styles.liveTimeBadgeText}>LIVE NOW</Text>
+            </View>
+          ) : (
+            <View style={styles.timeBadge}>
+              <Ionicons name="time-outline" size={12} color="#FBBF24" />
+              <Text style={styles.timeBadgeText}>{squad.scheduledTime}</Text>
+            </View>
+          )}
         </View>
 
-        {/* Scheduled time badge */}
-        <View style={styles.timeBadge}>
-          <Ionicons name="time-outline" size={12} color="#FBBF24" />
-          <Text style={styles.timeBadgeText}>{squad.scheduledTime}</Text>
-        </View>
-      </View>
-
-      {/* Card Content */}
-      <View style={styles.body}>
-        {/* Mission Title */}
-        <Text style={styles.title} numberOfLines={1}>
-          {squad.title}
-        </Text>
-        <Text style={styles.objective} numberOfLines={2}>
-          🎯 {squad.missionObjective}
-        </Text>
-
-        {/* Meta badges row (Rank + Difficulty + Voice) */}
-        <View style={styles.metaRow}>
-          <View style={styles.rankPill}>
-            <Ionicons name="shield-half" size={12} color="#A855F7" />
-            <Text style={styles.rankPillText}>Min: {squad.minRank}</Text>
-          </View>
-          <View style={styles.diffPill}>
-            <Ionicons name="flash-outline" size={11} color="#F59E0B" />
-            <Text style={styles.diffPillText}>{squad.difficulty}</Text>
-          </View>
-          <View style={styles.voicePill}>
+        {/* Card Content */}
+        <View style={styles.body}>
+          {/* Prominent Session Timing Row */}
+          <View
+            style={[
+              styles.timingBannerRow,
+              isLiveNow && styles.timingBannerRowLive,
+            ]}
+          >
             <Ionicons
-              name={squad.voiceReq.includes('Discord') ? 'logo-discord' : 'mic-outline'}
-              size={11}
-              color="#00D2FC"
+              name={isLiveNow ? 'flash' : 'time'}
+              size={13}
+              color={isLiveNow ? '#00F59B' : '#FBBF24'}
             />
-            <Text style={styles.voicePillText}>{squad.voiceReq}</Text>
-          </View>
-        </View>
-
-        {/* Divider */}
-        <View style={styles.divider} />
-
-        {/* Host & Spots Row */}
-        <View style={styles.footerRow}>
-          <View style={styles.hostInfo}>
-            <Image source={{ uri: squad.host.avatar }} style={styles.hostAvatar} />
-            <View>
-              <View style={styles.hostNameRow}>
-                <Text style={styles.hostName}>{squad.host.name}</Text>
-                <Text style={styles.hostBadge}>HOST</Text>
-              </View>
-              <Text style={styles.hostRank}>{squad.host.rank}</Text>
-            </View>
-          </View>
-
-          {/* Slots & Avatars Stack */}
-          <View style={styles.slotsContainer}>
-            <View style={styles.avatarStack}>
-              {squad.members.slice(0, 3).map((m, idx) => (
-                <Image
-                  key={m.id || idx}
-                  source={{ uri: m.avatar }}
-                  style={[styles.memberAvatar, { marginLeft: idx > 0 ? -10 : 0 }]}
-                />
-              ))}
-              {squad.members.length > 3 && (
-                <View style={[styles.memberAvatar, styles.extraMember]}>
-                  <Text style={styles.extraMemberText}>+{squad.members.length - 3}</Text>
-                </View>
-              )}
-            </View>
-            <Text style={styles.spotsCountText}>
-              {squad.currentSpots}/{squad.totalSpots} spots
+            <Text
+              style={[
+                styles.timingBannerText,
+                isLiveNow && { color: '#00F59B' },
+              ]}
+            >
+              {isLiveNow ? 'Starts: Right Now (Lobby Open)' : `Starts: ${squad.scheduledTime}`}
             </Text>
+            <View style={{ flex: 1 }} />
+            <View style={styles.detailsHintWrap}>
+              <Text style={styles.viewDetailsHint}>Details</Text>
+              <Ionicons name="chevron-forward" size={12} color="#38BDF8" />
+            </View>
+          </View>
+
+          {/* Mission Title */}
+          <Text style={styles.title} numberOfLines={1}>
+            {squad.title}
+          </Text>
+          <Text style={styles.objective} numberOfLines={2}>
+            🎯 {squad.missionObjective}
+          </Text>
+
+          {/* Meta badges row (Rank + Difficulty + Voice) */}
+          <View style={styles.metaRow}>
+            <View style={styles.rankPill}>
+              <Ionicons name="shield-half" size={12} color="#A855F7" />
+              <Text style={styles.rankPillText}>Min: {squad.minRank}</Text>
+            </View>
+            <View style={styles.diffPill}>
+              <Ionicons name="flash-outline" size={11} color="#F59E0B" />
+              <Text style={styles.diffPillText}>{squad.difficulty}</Text>
+            </View>
+            <View style={styles.voicePill}>
+              <Ionicons
+                name={squad.voiceReq.includes('Discord') ? 'logo-discord' : 'mic-outline'}
+                size={11}
+                color="#00D2FC"
+              />
+              <Text style={styles.voicePillText}>{squad.voiceReq}</Text>
+            </View>
+          </View>
+
+          {/* Divider */}
+          <View style={styles.divider} />
+
+          {/* Host & Spots Row */}
+          <View style={styles.footerRow}>
+            <View style={styles.hostInfo}>
+              <Image source={{ uri: squad.host.avatar }} style={styles.hostAvatar} />
+              <View>
+                <View style={styles.hostNameRow}>
+                  <Text style={styles.hostName}>{squad.host.name}</Text>
+                  <Text style={styles.hostBadge}>HOST</Text>
+                </View>
+                <Text style={styles.hostRank}>{squad.host.rank}</Text>
+              </View>
+            </View>
+
+            {/* Slots & Avatars Stack */}
+            <View style={styles.slotsContainer}>
+              <View style={styles.avatarStack}>
+                {squad.members.slice(0, 3).map((m, idx) => (
+                  <Image
+                    key={m.id || idx}
+                    source={{ uri: m.avatar }}
+                    style={[styles.memberAvatar, { marginLeft: idx > 0 ? -10 : 0 }]}
+                  />
+                ))}
+                {squad.members.length > 3 && (
+                  <View style={[styles.memberAvatar, styles.extraMember]}>
+                    <Text style={styles.extraMemberText}>+{squad.members.length - 3}</Text>
+                  </View>
+                )}
+              </View>
+              <Text style={styles.spotsCountText}>
+                {squad.currentSpots}/{squad.totalSpots} spots
+              </Text>
+            </View>
           </View>
         </View>
+      </TouchableOpacity>
 
-        {/* Join Button */}
+      {/* Join / Open Group Button (Separate from card press to avoid conflicts) */}
+      <View style={styles.btnWrapper}>
         <TouchableOpacity
           style={[
             styles.actionBtn,
@@ -133,20 +187,20 @@ export const GamingSquadCard: React.FC<Props> = ({ squad, onPress, onJoinPress }
               ? styles.actionBtnFull
               : styles.actionBtnActive,
           ]}
-          onPress={handleJoinLeave}
+          onPress={handleAction}
           disabled={!isJoined && isFull}
           activeOpacity={0.8}
         >
           <Ionicons
             name={
               isJoined
-                ? 'checkmark-circle'
+                ? 'chatbubbles'
                 : isFull
                 ? 'lock-closed-outline'
                 : 'game-controller'
             }
             size={16}
-            color={isJoined ? '#00F59B' : '#FFFFFF'}
+            color={isJoined ? '#07080C' : '#07080C'}
             style={{ marginRight: 6 }}
           />
           <Text
@@ -157,10 +211,10 @@ export const GamingSquadCard: React.FC<Props> = ({ squad, onPress, onJoinPress }
             ]}
           >
             {isJoined
-              ? "✓ You're in Squad (Leave)"
+              ? '💬 Open Squad Group Chat'
               : isFull
               ? 'Squad Full'
-              : `Join Squad (${spotsLeft} left)`}
+              : `Join Squad & Enter Group (${spotsLeft} left)`}
           </Text>
         </TouchableOpacity>
       </View>
@@ -244,6 +298,63 @@ const styles = StyleSheet.create({
     color: '#FDE047',
     fontSize: 10.5,
     fontWeight: '700',
+  },
+  liveTimeBadge: {
+    position: 'absolute',
+    bottom: 8,
+    right: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: 'rgba(0, 0, 0, 0.85)',
+    paddingHorizontal: 8,
+    paddingVertical: 3.5,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#00F59B',
+  },
+  livePulseDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: '#00F59B',
+  },
+  liveTimeBadgeText: {
+    color: '#00F59B',
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 0.5,
+  },
+  timingBannerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(251, 191, 36, 0.08)',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(251, 191, 36, 0.2)',
+    marginBottom: 10,
+    gap: 6,
+  },
+  timingBannerRowLive: {
+    backgroundColor: 'rgba(0, 245, 155, 0.08)',
+    borderColor: 'rgba(0, 245, 155, 0.25)',
+  },
+  timingBannerText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#FBBF24',
+  },
+  detailsHintWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  viewDetailsHint: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#38BDF8',
   },
   body: {
     padding: 14,
@@ -390,6 +501,10 @@ const styles = StyleSheet.create({
     color: '#94A3B8',
     fontSize: 11,
     fontWeight: '600',
+  },
+  btnWrapper: {
+    paddingHorizontal: 14,
+    paddingBottom: 14,
   },
   actionBtn: {
     flexDirection: 'row',

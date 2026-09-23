@@ -13,11 +13,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppStore } from '../../store/useAppStore';
+import { useChatStore } from '../../store/useChatStore';
 import {
   GAMES_CATALOG,
   GameItem,
   GamingBuddy,
   GamingDifficulty,
+  GamingSquad,
   Platform,
 } from '../../data/gamingData';
 import { GamingSquadCard } from '../../components/GamingSquadCard';
@@ -26,6 +28,7 @@ import { GameFilterModal } from '../../components/GameFilterModal';
 import { CreateMissionModal } from '../../components/CreateMissionModal';
 import { InviteGamerModal } from '../../components/InviteGamerModal';
 import { GameDetailModal } from '../../components/GameDetailModal';
+import { SquadDetailModal } from '../../components/SquadDetailModal';
 
 type HubTab = 'squads' | 'buddies' | 'directory';
 
@@ -69,6 +72,16 @@ export default function GamingHubScreen() {
   const [selectedBuddyForInvite, setSelectedBuddyForInvite] = useState<GamingBuddy | null>(null);
   const [detailModalVisible, setDetailModalVisible] = useState(false);
   const [selectedGameForDetail, setSelectedGameForDetail] = useState<GameItem | null>(null);
+  const [selectedSquadForDetail, setSelectedSquadForDetail] = useState<GamingSquad | null>(null);
+  const [squadDetailModalVisible, setSquadDetailModalVisible] = useState(false);
+
+  const toggleJoinSquad = useAppStore((s) => s.toggleJoinGamingSquad);
+  const joinGamingSquadRoom = useChatStore((s) => s.joinGamingSquadRoom);
+
+  const currentSquadForDetail = useMemo(() => {
+    if (!selectedSquadForDetail) return null;
+    return gamingSquads.find((s) => s.id === selectedSquadForDetail.id) || selectedSquadForDetail;
+  }, [gamingSquads, selectedSquadForDetail]);
 
   // Filtered Squads
   const filteredSquads = useMemo(() => {
@@ -152,6 +165,26 @@ export default function GamingHubScreen() {
   const handleOpenGameDetail = (game: GameItem) => {
     setSelectedGameForDetail(game);
     setDetailModalVisible(true);
+  };
+
+  const handleOpenSquadDetail = (squad: GamingSquad) => {
+    setSelectedSquadForDetail(squad);
+    setSquadDetailModalVisible(true);
+  };
+
+  const handleJoinAndRedirect = (squad: GamingSquad) => {
+    if (!squad.isUserJoined) {
+      toggleJoinSquad(squad.id);
+    }
+    const roomId = joinGamingSquadRoom(squad);
+    setSquadDetailModalVisible(false);
+    router.push(`/chat/${roomId}` as any);
+  };
+
+  const handleOpenGroupChat = (squad: GamingSquad) => {
+    const roomId = joinGamingSquadRoom(squad);
+    setSquadDetailModalVisible(false);
+    router.push(`/chat/${roomId}` as any);
   };
 
   const hasActiveFilters =
@@ -389,7 +422,14 @@ export default function GamingHubScreen() {
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
-          renderItem={({ item }) => <GamingSquadCard squad={item} />}
+          renderItem={({ item }) => (
+            <GamingSquadCard
+              squad={item}
+              onPress={() => handleOpenSquadDetail(item)}
+              onJoinPress={handleJoinAndRedirect}
+              onOpenGroupChat={handleOpenGroupChat}
+            />
+          )}
           ListEmptyComponent={
             <View style={styles.emptyBox}>
               <Ionicons name="game-controller-outline" size={48} color="#334155" />
@@ -526,6 +566,17 @@ export default function GamingHubScreen() {
           setSelectedGame(game);
           setCreateModalVisible(true);
         }}
+      />
+
+      <SquadDetailModal
+        visible={squadDetailModalVisible}
+        squad={currentSquadForDetail}
+        onClose={() => {
+          setSquadDetailModalVisible(false);
+          setSelectedSquadForDetail(null);
+        }}
+        onJoinAndRedirect={handleJoinAndRedirect}
+        onOpenGroupChat={handleOpenGroupChat}
       />
     </SafeAreaView>
   );
