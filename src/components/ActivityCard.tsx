@@ -25,14 +25,25 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({
   const modeConfig = Colors.modes[activity.mode];
   const isFull = activity.spotsAvailable === 0 && !activity.isRsvpd;
 
+  const quota = activity.genderQuota;
+  const maleCount = activity.participants.filter((p) => p.gender === 'Male').length;
+  const femaleCount = activity.participants.filter((p) => p.gender === 'Female').length;
+  const displayPrice = activity.pricing
+    ? (activity.pricing.amountPerPerson && activity.pricing.amountPerPerson > 0)
+      ? `${activity.pricing.currency || '$'}${activity.pricing.amountPerPerson}/person`
+      : activity.pricing.type === 'Free'
+      ? 'Free'
+      : activity.pricing.type
+    : activity.costSplit;
+
   return (
-    <View style={styles.cardContainer}>
+    <TouchableOpacity
+      style={styles.cardContainer}
+      onPress={onPress}
+      activeOpacity={0.93}
+    >
       {/* Cover Image with Gradient */}
-      <TouchableOpacity
-        style={styles.imageContainer}
-        onPress={onPress}
-        activeOpacity={0.92}
-      >
+      <View style={styles.imageContainer}>
         <Image source={{ uri: activity.coverImage }} style={styles.coverImage} resizeMode="cover" />
         <LinearGradient
           colors={['transparent', 'rgba(7, 8, 12, 0.4)', 'rgba(7, 8, 12, 0.95)']}
@@ -76,7 +87,7 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({
             </Text>
           </View>
         </View>
-      </TouchableOpacity>
+      </View>
 
       {/* Card Body */}
       <View style={styles.body}>
@@ -108,14 +119,38 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({
 
         {/* Tags Row */}
         <View style={styles.tagsRow}>
-          {activity.tags.map((tag, idx) => (
+          {activity.status === 'completed' && (
+            <View style={[styles.tagBadge, styles.completedBadge]}>
+              <Text style={styles.completedText}>COMPLETED</Text>
+            </View>
+          )}
+          {activity.status === 'ongoing' && (
+            <View style={[styles.tagBadge, styles.liveBadge]}>
+              <Text style={styles.liveText}>● LIVE NOW</Text>
+            </View>
+          )}
+
+          {quota?.enabled ? (
+            <View style={[styles.tagBadge, styles.quotaBadge]}>
+              <Text style={styles.quotaText}>
+                👦 {maleCount}/{quota.maleSpots || 0} • 👧 {femaleCount}/{quota.femaleSpots || 0}
+              </Text>
+            </View>
+          ) : quota ? (
+            <View style={[styles.tagBadge, styles.quotaBadge]}>
+              <Text style={styles.quotaText}>👥 Open Ratio</Text>
+            </View>
+          ) : null}
+
+          <View style={[styles.tagBadge, styles.costBadge]}>
+            <Text style={styles.costText}>{displayPrice}</Text>
+          </View>
+
+          {activity.tags.slice(0, 2).map((tag, idx) => (
             <View key={idx} style={styles.tagBadge}>
               <Text style={styles.tagText}>#{tag}</Text>
             </View>
           ))}
-          <View style={[styles.tagBadge, styles.costBadge]}>
-            <Text style={styles.costText}>{activity.costSplit}</Text>
-          </View>
         </View>
 
         {/* Bottom Actions Row: Participants & RSVP */}
@@ -171,7 +206,7 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({
           </View>
         </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 
@@ -342,6 +377,37 @@ const styles = StyleSheet.create({
     color: '#10B981',
     fontSize: 11,
     fontWeight: '600',
+  },
+  quotaBadge: {
+    backgroundColor: 'rgba(99, 102, 241, 0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(99, 102, 241, 0.3)',
+  },
+  quotaText: {
+    color: '#A5B4FC',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  completedBadge: {
+    backgroundColor: 'rgba(100, 116, 139, 0.2)',
+    borderWidth: 1,
+    borderColor: 'rgba(148, 163, 184, 0.3)',
+  },
+  completedText: {
+    color: '#94A3B8',
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+  },
+  liveBadge: {
+    backgroundColor: 'rgba(239, 68, 68, 0.15)',
+    borderWidth: 1,
+    borderColor: 'rgba(239, 68, 68, 0.4)',
+  },
+  liveText: {
+    color: '#EF4444',
+    fontSize: 10,
+    fontWeight: '700',
   },
   bottomRow: {
     flexDirection: 'row',

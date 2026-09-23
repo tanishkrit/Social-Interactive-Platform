@@ -15,7 +15,15 @@ interface AppStoreState {
   setSelectedMode: (mode: ActivityModeKey | null) => void;
   setSelectedTimeFilter: (filter: TimeFilter) => void;
   setSearchQuery: (query: string) => void;
-  toggleRsvp: (activityId: string) => void;
+  toggleRsvp: (activityId: string) => { success: boolean; message?: string };
+  submitHangoutReviews: (
+    activityId: string,
+    reviews: Record<
+      string,
+      { attended: boolean; rating: number; tags: string[]; note?: string }
+    >
+  ) => void;
+  endHangout: (activityId: string) => void;
   createActivity: (activity: Omit<ActivityItem, 'id' | 'host' | 'participants'>) => ActivityItem;
 }
 
@@ -31,12 +39,44 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
   toggleRsvp: (activityId: string) => {
     const user = useAuthStore.getState().user;
-    if (!user) return;
+    if (!user) return { success: false, message: 'Please sign in to join hangouts.' };
+
+    const activity = get().activities.find((a) => a.id === activityId);
+    if (!activity) return { success: false, message: 'Activity not found.' };
+
+    const alreadyRsvpd = !!activity.isRsvpd;
+    const userGender = user.gender || 'Male';
+
+    // If joining (not leaving), validate gender quota if enabled
+    if (!alreadyRsvpd && activity.genderQuota?.enabled) {
+      const { maleSpots = 0, femaleSpots = 0 } = activity.genderQuota;
+
+      if (userGender === 'Male') {
+        const currentMales = activity.participants.filter(
+          (p) => (p.gender || 'Male').toLowerCase() === 'male'
+        ).length;
+        if (maleSpots > 0 && currentMales >= maleSpots) {
+          return {
+            success: false,
+            message: `Male spots are full (${currentMales}/${maleSpots} spots filled).`,
+          };
+        }
+      } else if (userGender === 'Female') {
+        const currentFemales = activity.participants.filter(
+          (p) => (p.gender || '').toLowerCase() === 'female'
+        ).length;
+        if (femaleSpots > 0 && currentFemales >= femaleSpots) {
+          return {
+            success: false,
+            message: `Female spots are full (${currentFemales}/${femaleSpots} spots filled).`,
+          };
+        }
+      }
+    }
 
     set((state) => {
       const updated = state.activities.map((act) => {
         if (act.id !== activityId) return act;
-        const alreadyRsvpd = !!act.isRsvpd;
         const newIsRsvpd = !alreadyRsvpd;
 
         let participants = [...act.participants];
@@ -48,6 +88,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
             name: user.name,
             username: user.username,
             avatar: user.avatar,
+            gender: userGender,
           });
           spotsAvailable = Math.max(0, spotsAvailable - 1);
           // Auto-join or create chat room for this activity
@@ -69,6 +110,51 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
       return { activities: updated };
     });
+
+    return {
+      success: true,
+      message: alreadyRsvpd ? 'You left the hangout.' : "You're Down! Added to squad chat.",
+    };
+  },
+
+  submitHangoutReviews: (activityId, reviews) => {
+    set((state) => {
+      const updated = state.activities.map((act) => {
+        if (act.id !== activityId) return act;
+
+        const updatedParticipants = act.participants.map((p) => {
+          const rev = reviews[p.id];
+          if (!rev) return p;
+
+          return {
+            ...p,
+            attended: rev.attended,
+            review: {
+              rating: rev.rating,
+              tags: rev.tags,
+              note: rev.note,
+              submittedAt: new Date().toISOString(),
+            },
+          };
+        });
+
+        return {
+          ...act,
+          status: 'completed' as const,
+          participants: updatedParticipants,
+        };
+      });
+
+      return { activities: updated };
+    });
+  },
+
+  endHangout: (activityId) => {
+    set((state) => ({
+      activities: state.activities.map((act) =>
+        act.id === activityId ? { ...act, status: 'ongoing' as const } : act
+      ),
+    }));
   },
 
   createActivity: (newActData) => {
@@ -77,18 +163,21 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       id: 'usr-current',
       name: 'Host',
       username: 'host',
-      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&auto=format&fit=crop&q=80',
+      avatar:
+        'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&auto=format&fit=crop&q=80',
       age: 25,
       bio: 'Ready to connect!',
       rating: 5.0,
       hangoutsCompleted: 1,
       verified: true,
+      gender: 'Male',
     };
 
     const newActivity: ActivityItem = {
       ...newActData,
       id: `act-${Date.now()}`,
       isRsvpd: true,
+      status: 'upcoming',
       host: {
         id: hostUser.id,
         name: hostUser.name,
@@ -99,6 +188,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
         rating: hostUser.rating || 5.0,
         hangoutsCompleted: hostUser.hangoutsCompleted || 0,
         verified: hostUser.verified || false,
+        gender: hostUser.gender || 'Male',
       },
       participants: [
         {
@@ -107,6 +197,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
           username: hostUser.username,
           avatar: hostUser.avatar,
           isHost: true,
+          gender: hostUser.gender || 'Male',
         },
       ],
     };
